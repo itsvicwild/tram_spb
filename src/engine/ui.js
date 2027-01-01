@@ -352,7 +352,8 @@ function hud(G){
   let a=G.summary;G.summary=null;const stats=G.stats;
   const items=[['Время в пути',clock(a.time)],['Пройдено',meters(a.meters)],['Обслужено остановок',a.total],['Пропущено',a.miss],['Посадка / высадка',G.picked+' / '+G.dropped],['Отклонение',timeDiff(G.lastDelay)],['Превышения',stats.speed],['Экстренное торможение',stats.em],['Проезд на красный',G.viol],['Очки',a.score]];
   const ok=!a.miss&&!G.viol&&!stats.speed;
-  modal(missions[G.mission][0],'<h3>'+a.dest+'</h3><div class="result">'+items.map(([t,v])=>'<div class="low">'+t+'<b style="color:white">'+v+'</b></div>').join('')+'</div><p class="'+(ok?'bright':'gold')+'">'+(ok?'Рейс завершён без нарушений':'Рейс завершён с замечаниями')+'</p><p>'+stats.tasks.join(' · ')+'</p><p>'+(stats.events.join(' · ')||'Происшествий нет')+'</p><div class="btns">'+(G.endOfService?'<p>На сегодня рейсы окончены</p>':btn('resume','Обратный рейс','primary'))+btn('home','В меню')+'</div>','summary')
+  const recordLine=a.record?.best?'<p class="bright">Задания: '+a.record.stars+'/4 · лучший результат: '+a.record.best.bestStars+'/4</p>':a.record?'<p class="gold">Рекорд этого рейса не удалось сохранить</p>':'';
+  modal(missions[G.mission][0],'<h3>'+a.dest+'</h3><div class="result">'+items.map(([t,v])=>'<div class="low">'+t+'<b style="color:white">'+v+'</b></div>').join('')+'</div>'+recordLine+'<p class="'+(ok?'bright':'gold')+'">'+(ok?'Рейс завершён без нарушений':'Рейс завершён с замечаниями')+'</p><p>'+stats.tasks.join(' · ')+'</p><p>'+(stats.events.join(' · ')||'Происшествий нет')+'</p><div class="btns">'+(G.endOfService?'<p>На сегодня рейсы окончены</p>':btn('resume','Обратный рейс','primary'))+btn('home','В меню')+'</div>','summary')
  }
 }
 // Reduce only the canvas resolution after sustained slow rendering. The
