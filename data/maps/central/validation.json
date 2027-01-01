@@ -1,0 +1,86 @@
+{
+  "crop_bounds_xy": [
+    -11674.2,
+    -1082.8,
+    -5859.9,
+    5157.0
+  ],
+  "crop_area_km2": 36.28,
+  "feature_count": 26041,
+  "feature_types": {
+    "b": 13150,
+    "e": 435,
+    "f": 57,
+    "g": 3912,
+    "l": 19,
+    "r": 253,
+    "t": 8215
+  },
+  "surface_tiles": 3369,
+  "surface_ring_count": 10550,
+  "road_buffer_area_km2": 4.75,
+  "signals": 934,
+  "tram_signals": 58,
+  "road_signals": 876,
+  "zebras": 3386,
+  "pedZones": 3915,
+  "labels": 2823,
+  "waterPolys": 105,
+  "infra": 197,
+  "building_polygons": 13150,
+  "green_polygons": 3912,
+  "tram_track_features": 253,
+  "rail_features": 435,
+  "footway_features": 57,
+  "skipped": {},
+  "route3": {
+    "2804937": {
+      "length_m": 8480.8,
+      "stops": 20,
+      "ways": 31
+    },
+    "2804938": {
+      "length_m": 8439.0,
+      "stops": 19,
+      "ways": 32
+    }
+  },
+  "sizes_bytes": {
+    "city.json": 3211914,
+    "junctions.json": 5571768,
+    "lanes.json": 178015,
+    "infra.json": 15569,
+    "branches.json": 2,
+    "works.json": 11,
+    "world.json": 706040,
+    "route3_reference.json": 28413
+  },
+  "road_ways_selected": 931,
+  "directed_road_corridors": 1142,
+  "straight_continuations": 574,
+  "road_classes": {
+    "secondary": 216,
+    "residential": 297,
+    "primary": 148,
+    "unclassified": 36,
+    "tertiary": 187,
+    "tertiary_link": 8,
+    "secondary_link": 7,
+    "primary_link": 2,
+    "living_street": 4
+  },
+  "traffic_model": "OSM straight-through roads; 38 modelled two-phase controllers; tagged pedestrian phases; 12s tram priority plus 4s clearance at 13 tram crossings; no turns",
+  "road_controller_count": 38,
+  "road_signal_control": "generated two-phase road controllers; pedestrian phase where OSM crossing is tagged; 12s tram priority + 4s clearance on 13 rail crossings",
+  "signal_nodes_selected": 144,
+  "signal_intersection_controllers": 38,
+  "controlled_road_approaches": 117,
+  "road_lights": 117,
+  "tram_signalised_crossings": 13,
+  "tram_signal_heads": 26,
+  "osm_pedestrian_crossing_marks": 112,
+  "pedestrian_phase_controllers": 37,
+  "signal_model": "two road phases + mapped pedestrian phase + 12s tram priority + 4s clearance; timing is illustrative",
+  "road_signal_heads": 117,
+  "pedestrian_crossing_features": 112
+}
