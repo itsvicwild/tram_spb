@@ -1,0 +1,49 @@
+{
+  "id": "63",
+  "label": "63",
+  "serviceLabel": "Ч",
+  "title": "Маршрут № 63 · Чижик",
+  "missionLabel": "Рейс № 63",
+  "directions": [
+    {
+      "key": 0,
+      "from": "Метро «Ладожская»",
+      "to": "ул. Передовиков",
+      "label": "Ладожская → ул. Передовиков",
+      "hudTo": "К ул. Передовиков",
+      "timetableKey": "63",
+      "departureTitle": "Ладожская → ул. Передовиков",
+      "arrivalTitle": "Прибытие на ул. Передовиков"
+    },
+    {
+      "key": 1,
+      "from": "ул. Передовиков",
+      "to": "Метро «Ладожская»",
+      "label": "ул. Передовиков → Ладожская",
+      "hudTo": "К м. «Ладожская»",
+      "timetableKey": "63r",
+      "departureTitle": "ул. Передовиков → Ладожская",
+      "arrivalTitle": "Прибытие к Ладожской"
+    }
+  ],
+  "variants": [
+    {
+      "id": "main",
+      "name": "Ладожская — Индустриальный — Наставников — Ударников — Передовиков",
+      "lineIndex": 0,
+      "isPrimary": true
+    }
+  ],
+  "viaGroup": null,
+  "deckLanes": [],
+  "bayOffset": null,
+  "specialJunctions": {
+    "alwaysWalk": [],
+    "rightFilter": [],
+    "offsetAnchors": {}
+  },
+  "fallbackDuration": 1200,
+  "departuresNote": "Время петербургское. © OpenStreetMap contributors.",
+  "otherRoutesHeadwayFilter": "63",
+  "timetableDateLabel": "будни"
+}

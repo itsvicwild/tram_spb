@@ -608,7 +608,7 @@ class RoadTraffic{
        car.v=(step-car.progress)/dt;car.progress=step;car.p=q;put(car);
        if(step>=curve.len)transfers.push([row,car,dest])
       }else car.v=0
-      car.brake=car.v<.1;if(car.v<.25){car.stuck=(car.stuck||0)+dt;if(car.stuck>8.5){car._drop=true;continue}}else car.stuck=0;lead=car;continue
+      car.brake=car.v<.1;if(car.v<.25&&!this.inView?.(car.p)){car.stuck=(car.stuck||0)+dt;if(car.stuck>22){car._drop=true;continue}}else car.stuck=0;lead=car;continue
      }
      car.turn=null
     }
@@ -628,6 +628,24 @@ class RoadTraffic{
     let room=front?front.s-front.hl-u-car.space:Infinity,why=front?'queue':'';
     const accel=car.acc*(g.o.weather>=2?.73:1),b=car.dec*(g.o.weather>=2?.75:1);
     if(car.obstacle<Infinity&&!car.bend&&car.obstacle-car.s<room){room=Math.max(0,car.obstacle-car.s);why='obstacle'}
+    
+    // v13: cars on the SAME layer ALWAYS yield & stop cleanly before the player tram!
+    {
+     const tLayer=(typeof spbBridgeHeight==='function'&&spbBridgeHeight(g.position(g.s)[0],g.position(g.s)[1])>0.8)?1:0;
+     if(car.level===tLayer){
+      const boxes=g.myBoxes||parts(g,g.m,g.s,true).map(sectionBox);
+      const ca=Math.cos(car.p[2]),sa=Math.sin(car.p[2]);
+      for(let bi=0;bi<boxes.length;bi++){
+       const bx=boxes[bi],dx=bx.p[0]-car.p[0],dy=bx.p[1]-car.p[1];
+       if(Math.abs(dx)>44||Math.abs(dy)>44)continue;
+       const fwd=dx*ca+dy*sa,lat=Math.abs(-dx*sa+dy*ca);
+       if(fwd>0.5&&fwd<40&&lat<(car.hw+2.4)){
+        const dStop=Math.max(0,fwd-car.hl-bx.hl-2.8);
+        if(dStop<room){room=dStop;why='tram'}
+       }
+      }
+     }
+    }
     if(spbLaneLayer(row.lane.index)===0&&typeof WORLD!=='undefined'&&WORLD&&Array.isArray(WORLD.signals)&&WORLD.signals.length&&typeof spbSignalState==='function'){
      const cx=car.p[0],cy=car.p[1],ca=Math.cos(car.p[2]),sa=Math.sin(car.p[2]);
      for(let si=0;si<WORLD.signals.length;si++){
@@ -719,7 +737,7 @@ class RoadTraffic{
     let p=ds>0||car.bend?lanePose(path,car,car.s+ds):car.p;
     if(ds>0&&blocked(car,p)){next=ds=0;p=car.p;why='yield'}
     if(ds<.00001&&room<.02)next=0;
-    car.reason=why;if(car.v<.25&&why!=='signal'){car.stuck=(car.stuck||0)+dt;if(car.stuck>8.5)car._drop=true}else car.stuck=0;car.brake=next<.3||next<car.v-.008;car.v=next;car.s+=ds;
+    car.reason=why;if(car.v<.25&&why!=='signal'&&why!=='tram'&&why!=='queue'&&!this.inView?.(car.p)){car.stuck=(car.stuck||0)+dt;if(car.stuck>22)car._drop=true}else car.stuck=0;car.brake=next<.3||next<car.v-.008;car.v=next;car.s+=ds;
     for(const [x,id] of row.lane.locks)if(car.s-car.hl<x+2.35&&car.s+car.hl>=x-2.45)owner.set(id,row.lane.index);
     const prev=hash(car.p);car.p=p;if(hash(p)!==prev)put(car);
     lead=car

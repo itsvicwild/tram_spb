@@ -88,6 +88,6 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 
 /* v12 Live Passenger Counter & Compact Challenges Badge */
-.spb-pax-row{margin-top:4px;padding-top:4px;border-top:1px solid #ffffff1a;font-size:12px}
-#paxHud{color:#bfe8d8;font-weight:600}
-#questHud{color:#ffd885;font-weight:600}
+.spb-pax-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #ffffff24;font-size:12.5px}
+#paxHud{display:inline-block;background:#12332c;border:1px solid #35c29488;color:#ebfff7;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
+#questHud{display:inline-block;background:#362a11;border:1px solid #ffcb6677;color:#ffe29b;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}

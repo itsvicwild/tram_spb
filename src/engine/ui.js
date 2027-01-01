@@ -311,7 +311,7 @@ function hud(G){
  if(sig){const railPlan=plans[G.line.nodes.get(sig.s)];text('aspect',(railPlan?.rail?(aspect===1?'Трамвай · проезд разрешён':'Трамвай · стойте'):['Стойте','Проезд разрешён','Смена сигнала'][aspect])+' · '+meters(sigD));el('aspect').style.color=['#ff907c','#7cebc7','#f4bd6d'][aspect];}
  text('clock',clock(G.skyT??G.t));
  const _cap=G.m?.max||G.m?.nom||260,_ld=Math.round(G.load||0);
- text('paxHud','👥 '+_ld+' / '+_cap);
+ text('paxHud','Пасс. '+_ld+' / '+_cap);
  if(typeof spbChallenges==='function'){
   const _ch=spbChallenges(G),_ok=_ch.filter(x=>x.ok).length;
   text('questHud',G.anarchy?'Фан-режим':'★ '+_ok+'/'+_ch.length);

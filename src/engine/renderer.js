@@ -758,7 +758,7 @@ function drawSpbSignals(G,C,R,night){
   if(Math.abs(x-C[0])>R+18||Math.abs(y-C[1])>R+18)continue;
   const st=spbSignalState(sg,G.t);
   c.save();c.translate(x,y);c.rotate(ang);
-  disc(0,0,1.45,'#19232c99');box(-.85,-1.45,1.7,2.9,'#1c2630',.42);
+  c.scale(1.38,1.38);disc(0,0,1.45,'#19232c99');box(-.9,-1.5,1.8,3.0,'#17212b',.44);
   const rOn=st.auto==='red'||st.auto==='redyellow',yOn=st.auto==='yellow'||st.auto==='redyellow',gOn=st.auto==='green';
   disc(0,-.92,.36,rOn?'#ff3b30':'#4b2322');disc(0,0,.36,yOn?'#ffd426':'#4d421f');disc(0,.92,.36,gOn?'#2ce36a':'#1c442c');
   if(night>.05||rOn||gOn){if(rOn)glow(0,-.92,2.2,'#ff3b3088');if(yOn)glow(0,0,1.9,'#ffd42677');if(gOn)glow(0,.92,2.2,'#2ce36a88')}
@@ -825,7 +825,7 @@ function render(G,dt,position=G.s){
  drawSpbBridge(G,focus,rad+20,night,winter);
  drawTrafficLayer(G,focus,rad+10,night,1);
  drawSpbPedestrians(G,focus,rad+10);
- drawSpbSignals(G,focus,rad+10,night);
+
  drawSpbLabels(G,focus,rad+10,night,winter);
 
  if(wet)box(focus[0]-rad,focus[1]-rad,rad*2,rad*2,'#32668226');
@@ -849,7 +849,7 @@ function render(G,dt,position=G.s){
  }
  if(night>.02){nightCity(G,groups,night,winter,wet,focus);junctionLayer(G,groups);if(!G.bay)restrictions(G,rad,Z)}
  if(!G.bay){drawTrack(G,focus,rad,Z);approachHeads(G,Z)}
- bridgeLayer(G,focus,rad,true);driver(G,Z);
+ bridgeLayer(G,focus,rad,true);drawSpbSignals(G,focus,rad+10,night);driver(G,Z);
  if(G.crash||G.age-G.arc<.43){
   const fault=!!G.crash,u=(G.age-(fault?G.crash.at:G.arc))/(fault?1.15:.43);
   if(u>=0&&u<1){

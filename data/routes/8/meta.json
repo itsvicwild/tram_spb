@@ -1,0 +1,49 @@
+{
+  "id": "8",
+  "label": "8",
+  "serviceLabel": "Ч",
+  "title": "Маршрут № 8 · Чижик",
+  "missionLabel": "Рейс № 8",
+  "directions": [
+    {
+      "key": 0,
+      "from": "Метро «Ладожская»",
+      "to": "Хасанская ул.",
+      "label": "Ладожская → Хасанская ул.",
+      "hudTo": "К Хасанской ул.",
+      "timetableKey": "8",
+      "departureTitle": "Ладожская → Хасанская ул.",
+      "arrivalTitle": "Прибытие на Хасанскую ул."
+    },
+    {
+      "key": 1,
+      "from": "Хасанская ул.",
+      "to": "Метро «Ладожская»",
+      "label": "Хасанская ул. → Ладожская",
+      "hudTo": "К м. «Ладожская»",
+      "timetableKey": "8r",
+      "departureTitle": "Хасанская ул. → Ладожская",
+      "arrivalTitle": "Прибытие к Ладожской"
+    }
+  ],
+  "variants": [
+    {
+      "id": "main",
+      "name": "Ладожская — Косыгина — Наставников — Хасанская ул.",
+      "lineIndex": 0,
+      "isPrimary": true
+    }
+  ],
+  "viaGroup": null,
+  "deckLanes": [],
+  "bayOffset": null,
+  "specialJunctions": {
+    "alwaysWalk": [],
+    "rightFilter": [],
+    "offsetAnchors": {}
+  },
+  "fallbackDuration": 840,
+  "departuresNote": "Время петербургское. © OpenStreetMap contributors.",
+  "otherRoutesHeadwayFilter": "8",
+  "timetableDateLabel": "будни"
+}
