@@ -1,0 +1,49 @@
+{
+  "id": "64",
+  "label": "64",
+  "serviceLabel": "Д",
+  "title": "Маршрут № 64 · Чижик",
+  "missionLabel": "Рейс № 64",
+  "directions": [
+    {
+      "key": 0,
+      "from": "Метро «Ладожская»",
+      "to": "Ж/д ст. Ржевка",
+      "label": "Ладожская → Ржевка",
+      "hudTo": "К ж/д ст. Ржевка",
+      "timetableKey": "64",
+      "departureTitle": "Ладожская → Ж/д ст. Ржевка",
+      "arrivalTitle": "Прибытие на ж/д ст. Ржевка"
+    },
+    {
+      "key": 1,
+      "from": "Ж/д ст. Ржевка",
+      "to": "Метро «Ладожская»",
+      "label": "Ржевка → Ладожская",
+      "hudTo": "К метро «Ладожская»",
+      "timetableKey": "64r",
+      "departureTitle": "Ж/д ст. Ржевка → Ладожская",
+      "arrivalTitle": "Прибытие к Ладожской"
+    }
+  ],
+  "variants": [
+    {
+      "id": "main",
+      "name": "Косыгина — Наставников — Ириновский — Рябовское ш.",
+      "lineIndex": 0,
+      "isPrimary": true
+    }
+  ],
+  "viaGroup": null,
+  "deckLanes": [],
+  "bayOffset": null,
+  "specialJunctions": {
+    "alwaysWalk": [],
+    "rightFilter": [],
+    "offsetAnchors": {}
+  },
+  "fallbackDuration": 1440,
+  "departuresNote": "Время петербургское. Оператор — ООО «ТКК» («Чижик»). © OpenStreetMap contributors.",
+  "otherRoutesHeadwayFilter": "64",
+  "timetableDateLabel": "будни"
+}

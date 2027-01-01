@@ -1,0 +1,49 @@
+{
+  "id": "59",
+  "label": "59",
+  "serviceLabel": "Д",
+  "title": "Маршрут № 59 · Чижик",
+  "missionLabel": "Рейс № 59",
+  "directions": [
+    {
+      "key": 0,
+      "from": "Метро «Ладожская»",
+      "to": "Улица Потапова (депо)",
+      "label": "Ладожская → Потапова",
+      "hudTo": "К ул. Потапова (депо)",
+      "timetableKey": "59",
+      "departureTitle": "Ладожская → Ул. Потапова (депо)",
+      "arrivalTitle": "Прибытие к ул. Потапова"
+    },
+    {
+      "key": 1,
+      "from": "Улица Потапова (депо)",
+      "to": "Метро «Ладожская»",
+      "label": "Потапова → Ладожская",
+      "hudTo": "К метро «Ладожская»",
+      "timetableKey": "59r",
+      "departureTitle": "Ул. Потапова → Ладожская",
+      "arrivalTitle": "Прибытие к Ладожской"
+    }
+  ],
+  "variants": [
+    {
+      "id": "main",
+      "name": "Косыгина — Наставников — Ириновский — Потапова (депо)",
+      "lineIndex": 0,
+      "isPrimary": true
+    }
+  ],
+  "viaGroup": null,
+  "deckLanes": [],
+  "bayOffset": null,
+  "specialJunctions": {
+    "alwaysWalk": [],
+    "rightFilter": [],
+    "offsetAnchors": {}
+  },
+  "fallbackDuration": 1320,
+  "departuresNote": "Время петербургское. Оператор — ООО «ТКК» («Чижик»). © OpenStreetMap contributors.",
+  "otherRoutesHeadwayFilter": "59",
+  "timetableDateLabel": "будни"
+}

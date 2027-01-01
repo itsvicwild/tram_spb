@@ -1,0 +1,25 @@
+/* Cab layout overrides & responsive rules (extracted from Tram5-PC-1.6.html L176–L200) */
+#cab #drive{left:auto;right:0}
+#cab #console5,#cab #drawer{right:auto;left:0}
+#cab #dial{position:static;width:auto}
+#cab #crossPost{position:absolute;top:0;left:0;background:transparent;border:none;width:46px;height:46px;box-shadow:none;padding:0;will-change:transform}
+#crossPost svg{width:32px;height:32px;filter:drop-shadow(1px 2px 2px #0715279c)}
+#crossPost:hover svg{filter:drop-shadow(0 0 5px white)}
+#cab #credit{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);padding:11px 17px;border-radius:13px;font-size:15px;white-space:nowrap;pointer-events:none;z-index:4;box-shadow:0 3px 12px #0003}
+#credit b{color:#86f4da}
+@media (orientation:landscape) and (max-height:520px){
+ #cab #dial{position:fixed;left:auto;right:calc(var(--rt) + 88px);bottom:var(--dn);width:139px;margin:0}
+}
+@media (min-width:950px) and (min-height:560px){
+ #cab{--dw:224px;--unit:53px;--top:119px;font-size:13px;inset:18px 20px 24px}
+ #cab #trip{width:310px;padding:12px 14px}#cab #dest{font-size:16px}
+ #cab #trip .pair:last-child{font-size:12px}#cab #progress{margin:9px 0}
+ #cab #powerBox{width:185px;padding:7px 10px}#cab #powerBox button{height:36px}
+ #cab #controls button,#cab button{font-size:13px}#cab #gate{font-size:14px}
+ #cab #drive{width:94px;padding:11px}#handle{height:clamp(210px,33vh,308px)}
+ #cab #zero{height:41px}#ticks span{font-size:12px}
+ #cab #dial{padding:9px 14px}#cab #km{font-size:39px}#cab #roadLimit{width:44px;height:44px;font-size:20px}
+ #cab #braking,#cab #ahead,#cab #volts{font-size:12px}
+ #cab #alerts>div{font-size:13px;padding:8px 13px!important}
+ #cab #alerts{width:34%;left:34%}
+}

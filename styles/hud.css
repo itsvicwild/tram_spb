@@ -1,0 +1,93 @@
+/* In-game cab & HUD controls (extracted from Tram5-PC-1.6.html L89–L175) */
+body{overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--lt:max(env(safe-area-inset-left),8px);--rt:max(env(safe-area-inset-right),8px);--up:max(env(safe-area-inset-top),8px);--dn:max(env(safe-area-inset-bottom),13px)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#setup,.layer{padding:var(--up) var(--rt) var(--dn) var(--lt)}
+#setup .pane,.layer article{max-height:100%;max-width:100%;min-width:0;overscroll-behavior:contain}
+#hud>:not(#cab){display:none!important}
+#cab,#world{touch-action:none}
+#cab{position:absolute;inset:var(--up) var(--rt) var(--dn) var(--lt);font-size:11px;font-weight:500;--unit:clamp(41px,5.7vh,48px);--dw:clamp(145px,41vw,172px);--top:109px}
+#cab>div{position:absolute}
+.glass,#cab button,#alerts>div{border:1px solid #ffffff36;box-shadow:0 2px 8px #08162826;border-radius:13px;background:#0b192ad9;text-shadow:0 1px 3px #0005}
+#cab button{border-radius:11px;padding:0 3px;font-size:11px;color:white;font-weight:620;line-height:1.15;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0d1c30b8;touch-action:none}
+#cab button:active,#cab button.on{background:#0b6257d9;color:#b5fff1;border-color:#78ead0}
+#cab button b{font:700 19px/1 Arial}
+#cab .pair{display:flex;gap:5px;align-items:center;justify-content:space-between}
+#trip{left:0;top:0;width:min(302px,100% - 135px);padding:9px 11px;height:var(--top)}
+#trip .pair:first-child{justify-content:start;gap:9px;height:33px}
+#dest{font-size:13px;letter-spacing:-.25px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge5{border-radius:8px;display:grid;place-items:center;flex:none;width:31px;height:29px;font-size:20px;font-weight:760;background:var(--hot)}
+#progress{height:3px;background:#ffffff33;margin:7px 0 6px;border-radius:4px;overflow:hidden}
+#progress i{height:100%;display:block;background:var(--hot)}
+#metres{font-size:17px;letter-spacing:-.4px}#remain,#due,#ahead,#moreInfo{color:#d6e0e9}
+#trip .pair:last-child{margin-top:4px;font-size:10px}
+#powerBox{right:0;top:0;padding:4px 6px;width:129px;height:var(--top);display:flex;flex-direction:column;justify-content:space-between}
+#powerBox button,#drawer .pair button{min-width:39px;height:35px;background:#ffffff14;border-radius:9px}
+#powerBox .pair:last-child button:first-child{flex:1}
+#now{font-size:14px;padding-left:4px}#cell{color:var(--sea)}#powerBox .pair:nth-child(2){padding:0 4px}
+#alerts{top:calc(var(--top) + 7px);left:50%;transform:translateX(-50%);width:min(100%,345px);display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
+#cab #alerts>div{font:600 11px/1.26 Open Sans,Arial;margin:0;padding:6px 9px!important;border-radius:10px;text-align:center;max-width:100%;width:fit-content}
+#alerts #pedSign svg{width:16px;height:16px}
+#alerts #notice{color:#fff3d4}#alerts #turnout{color:#91ffdf}
+#drive{left:0;bottom:0;padding:5px;width:81px;background:#0a1a2bc2}
+#handle{height:clamp(163px,25vh,225px);pointer-events:auto;position:relative;touch-action:none;cursor:grab}
+#ticks,.rail{position:absolute;top:16px;bottom:16px}
+.rail{left:40px;width:10px;background:linear-gradient(90deg,#030c15,#243141);border:1px solid #0008;border-radius:6px;box-shadow:1px 1px 1px #fff4}
+#ticks{inset-inline:0;color:#a6f9e2}
+#ticks span{position:absolute;left:2px;transform:translateY(-50%);font-size:11px;font-weight:680;display:flex;align-items:center;gap:4px}
+#ticks span:after{content:"";width:7px;height:1px;background:currentColor}
+#ticks span:nth-child(n+6){color:#ffb197}#ticks span:nth-child(5){color:white}
+#grip{position:absolute;left:23px;top:50%;width:44px;height:26px;transform:translateY(-50%);border-radius:7px;border:1px solid #e8f4ff99;background:linear-gradient(#98a5ac,#455464 24%,#233448 66%,#101924);box-shadow:0 3px 4px #0007;display:grid;place-items:center}
+#grip i{width:31px;height:4px;background:var(--tint,#f6fbff);border-radius:4px;box-shadow:0 0 4px var(--tint)}
+#cab #zero{height:37px;width:100%;margin-top:4px;background:#ffffff18}
+#console5{right:0;bottom:0;width:var(--dw)}
+#dial{margin-bottom:5px;padding:5px 9px 6px}
+#km{font-size:30px;line-height:1;letter-spacing:-1px}
+#gear{color:#95ffe1}#roadLimit{width:36px;height:36px;background:white;border-radius:50%;color:#0e1e2b;border:4px solid #fa523d;font-size:16px;display:grid;place-items:center;text-shadow:none}
+#ahead{font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden}
+#controls,#gearbox{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:var(--unit);gap:4px}
+#controls button{font-size:10px}
+#cab #gate{grid-column:span 2;font-size:12px;background:#09584ec9;border-color:#89f4dd8a}
+#cab #gate.on{background:#9e4a20d9;border-color:#ffce90}
+#cab #emergency{background:#842e27c9;border-color:#ff967d}#cab #emergency.on{background:#ef5037}
+#cab #drawer{right:0;bottom:0;width:min(286px,100%);background:#091728f5;padding:10px;pointer-events:auto;max-height:100%;overflow:auto;touch-action:pan-y}
+#drawer .pair button{padding:0 9px}#gearbox{margin:8px 0;grid-auto-rows:39px}
+#moreInfo{font-size:10px;line-height:1.5}
+#walking5{bottom:0;width:100%;display:flex;align-items:end;justify-content:space-between}
+#walking5 button{height:49px;min-width:48px;margin:2px;padding:0 9px}
+#pad{display:grid;grid-template-columns:repeat(3,1fr)}#pad button{font-size:21px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+#hud.walking #drive,#hud.walking #console5{display:none}
+@media(orientation:landscape) and (min-width:590px){
+ #cab{--top:95px;--unit:clamp(37px,10.7vh,48px);--dw:164px}
+ #trip{width: min(33%,278px);padding:6px 9px}#progress{margin:4px 0}#trip .pair:last-child{margin-top:2px}
+ #powerBox{width:var(--dw);padding:2px 6px}#powerBox button{height:32px}
+ #alerts{top:0;left:34%;width:36%;transform:none}
+ #handle{height:clamp(139px,100vh - 200px,220px)}
+ #dial{position:absolute;bottom:0;right:calc(100% + 6px);width:144px}
+ #drive{width:81px}#caption,.wordmark{display:none}#setup .pane{margin:auto}
+}
+@media(max-height:460px) and (min-width:590px){
+ #dial{right:auto;position:fixed;left:calc(var(--lt) + 86px);bottom:var(--dn);margin:0;width:131px}
+ #cab #alerts>div{font-size:10px;padding:4px 7px!important}
+ #cab #drawer{width:340px}#gearbox{grid-template-columns:repeat(4,1fr);grid-auto-rows:37px}
+}
+@media(max-width:359px){#cab{--dw:142px}#trip{padding:6px}#metres{font-size:14px}#due,#remain,#diff{font-size:9px}#dest{font-size:12px}#controls button{font-size:9px}}
+#braking{color:#ffdcad;font-size:10px;margin-top:1px}
+#volts{font-size:10px}
+#cab #collector svg{margin-bottom:2px}
+#cab #controls button{white-space:nowrap;letter-spacing:-.14px}
+#cab #gate{white-space:normal}
+#cab #drawer button{touch-action:pan-y}
+@media(orientation:landscape) and (max-height:350px) and (min-width:560px){
+ #cab{--top:85px;--unit:36px;--dw:153px}
+ #trip{width:32%;padding:4px 7px}#trip .pair:first-child{height:27px}
+ #drive{width:73px;padding:2px}#powerBox{width:153px;padding:3px 6px}
+ #powerBox button{height:28px}#handle{height:136px}
+ #dial{left:calc(var(--lt) + 77px);position:fixed;bottom:var(--dn);width:131px}
+ #alerts{top:0;left:34%;width:36%;transform:none}
+ #cab #alerts>div{padding:3px 5px!important;font-size:10px}
+}
+
+/* v12 Live Passenger Counter & Compact Challenges Badge */
+.spb-pax-row{margin-top:4px;padding-top:4px;border-top:1px solid #ffffff1a;font-size:12px}
+#paxHud{color:#bfe8d8;font-weight:600}
+#questHud{color:#ffd885;font-weight:600}

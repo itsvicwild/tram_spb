@@ -1,0 +1,49 @@
+{
+  "id": "30",
+  "label": "30",
+  "serviceLabel": "Д",
+  "title": "Маршрут № 30 · Невский",
+  "missionLabel": "Рейс № 30",
+  "directions": [
+    {
+      "key": 0,
+      "from": "Метро «Ладожская»",
+      "to": "Перекупной пер.",
+      "label": "Ладожская → Перекупной пер.",
+      "hudTo": "К Перекупному пер.",
+      "timetableKey": "30",
+      "departureTitle": "Ладожская → Перекупной пер.",
+      "arrivalTitle": "Прибытие на Перекупной пер."
+    },
+    {
+      "key": 1,
+      "from": "Перекупной пер.",
+      "to": "Метро «Ладожская»",
+      "label": "Перекупной пер. → Ладожская",
+      "hudTo": "К м. «Ладожская»",
+      "timetableKey": "30r",
+      "departureTitle": "Перекупной пер. → Ладожская",
+      "arrivalTitle": "Прибытие к Ладожской"
+    }
+  ],
+  "variants": [
+    {
+      "id": "main",
+      "name": "Ладожская — Новочеркасская — пл. Александра Невского — Перекупной пер.",
+      "lineIndex": 0,
+      "isPrimary": true
+    }
+  ],
+  "viaGroup": null,
+  "deckLanes": [],
+  "bayOffset": null,
+  "specialJunctions": {
+    "alwaysWalk": [],
+    "rightFilter": [],
+    "offsetAnchors": {}
+  },
+  "fallbackDuration": 960,
+  "departuresNote": "Время петербургское. © OpenStreetMap contributors.",
+  "otherRoutesHeadwayFilter": "30",
+  "timetableDateLabel": "будни"
+}

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1826"/>
+      <stop offset="55%" stop-color="#183652"/>
+      <stop offset="100%" stop-color="#2c5875"/>
+    </linearGradient>
+    <linearGradient id="neva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a405a"/>
+      <stop offset="100%" stop-color="#0c2030"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffcf77"/>
+      <stop offset="100%" stop-color="#ff9f55"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <!-- Soft twilight glow behind Alexander Nevsky Bridge -->
+  <circle cx="640" cy="360" r="320" fill="#ffbe6b" opacity="0.12"/>
+  <circle cx="640" cy="380" r="180" fill="#ffdf99" opacity="0.10"/>
+  <!-- Distant SPB skyline -->
+  <g fill="#0e2234" opacity="0.75">
+    <rect x="60" y="295" width="90" height="145"/><rect x="165" y="260" width="60" height="180"/>
+    <rect x="240" y="315" width="110" height="125"/><rect x="930" y="285" width="95" height="155"/>
+    <rect x="1040" y="250" width="75" height="190"/><rect x="1130" y="305" width="100" height="135"/>
+    <path d="M510 440 L510 340 Q560 300 610 340 L610 440 Z"/>
+  </g>
+  <!-- Neva river -->
+  <rect x="0" y="455" width="1280" height="265" fill="url(#neva)"/>
+  <g stroke="#8fd3f4" stroke-opacity="0.22" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M80 510 Q180 500 280 510 T480 510"/>
+    <path d="M760 535 Q860 525 960 535 T1160 535"/>
+    <path d="M190 595 Q320 582 450 595 T710 595"/>
+    <path d="M680 640 Q820 628 960 640 T1240 640"/>
+  </g>
+  <!-- Alexander Nevsky Bridge silhouette -->
+  <g fill="#102436">
+    <path d="M0 415 Q320 355 640 355 Q960 355 1280 415 L1280 440 L0 440 Z"/>
+    <path d="M0 440 Q180 400 320 440 L320 485 L275 485 L275 440 Z"/>
+    <path d="M320 440 Q480 390 640 440 L640 485 L595 485 L595 440 Z"/>
+    <path d="M640 440 Q800 390 960 440 L960 485 L915 485 L915 440 Z"/>
+    <path d="M960 440 Q1120 400 1280 440 L1280 485 L1235 485 L1235 440 Z"/>
+  </g>
+  <!-- Bridge lamps -->
+  <g fill="#ffd98a" opacity="0.85">
+    <circle cx="160" cy="390" r="4"/><circle cx="320" cy="368" r="4"/><circle cx="480" cy="356" r="4"/>
+    <circle cx="640" cy="352" r="4"/><circle cx="800" cy="356" r="4"/><circle cx="960" cy="368" r="4"/><circle cx="1120" cy="390" r="4"/>
+  </g>
+  <!-- Green Stadler «Чижик» tram -->
+  <g transform="translate(215, 315)">
+    <rect x="0" y="0" width="380" height="46" rx="10" fill="#eef4f2"/>
+    <rect x="0" y="30" width="380" height="12" fill="#34b357"/>
+    <rect x="14" y="9" width="52" height="20" rx="4" fill="#182a38"/>
+    <rect x="78" y="9" width="52" height="20" rx="4" fill="#182a38"/>
+    <rect x="148" y="9" width="84" height="20" rx="4" fill="#182a38"/>
+    <rect x="248" y="9" width="52" height="20" rx="4" fill="#182a38"/>
+    <rect x="312" y="9" width="52" height="20" rx="4" fill="#182a38"/>
+    <path d="M180 -2 L195 -16 L220 -16" stroke="#f09a68" stroke-width="3" fill="none"/>
+  </g>
+  <!-- Blue 71-932 «Невский» tram -->
+  <g transform="translate(690, 315)">
+    <rect x="0" y="0" width="360" height="46" rx="10" fill="#eef2f6"/>
+    <rect x="0" y="30" width="360" height="12" fill="#1d65c1"/>
+    <rect x="14" y="9" width="50" height="20" rx="4" fill="#182a38"/>
+    <rect x="76" y="9" width="50" height="20" rx="4" fill="#182a38"/>
+    <rect x="144" y="9" width="76" height="20" rx="4" fill="#182a38"/>
+    <rect x="236" y="9" width="50" height="20" rx="4" fill="#182a38"/>
+    <rect x="298" y="9" width="50" height="20" rx="4" fill="#182a38"/>
+    <path d="M165 -2 L180 -16 L205 -16" stroke="#f09a68" stroke-width="3" fill="none"/>
+  </g>
+  <!-- Title -->
+  <text x="640" y="155" text-anchor="middle" fill="#ffffff" font-family="Open Sans, system-ui, sans-serif" font-weight="700" font-size="60" letter-spacing="1">Симулятор трамвая СПб</text>
+  <text x="640" y="205" text-anchor="middle" fill="url(#gold)" font-family="Open Sans, system-ui, sans-serif" font-weight="600" font-size="26">Маршруты № 64 · № 59 · № 30  |  «Чижик» и «Невский»</text>
+</svg>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#101925">
+  <title>Симулятор трамвая СПб</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/hud.css">
+  <link rel="stylesheet" href="styles/mobile.css">
+</head>
+<body><canvas id="world"></canvas><div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 64%,transparent 29%,#01172c33 72%,#010e2260 105%)"></div>
+<section id="setup">
+ <div id="cover"></div>
+ <div class="wordmark"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><path d="M17 3h14l-7 6-7-6M14 37l-6 8m26-8 6 8M12 41h24"/><rect x="7" y="10" width="34" height="27" rx="8"/><path d="M8 26h32M24 11v15"/><circle cx="15" cy="31" r="1" fill="#fff"/><circle cx="33" cy="31" r="1" fill="#fff"/></svg><div><strong>Санкт-Петербург</strong><div class="caps">Симулятор трамвая СПб</div></div></div>
+ <div id="caption"><div class="row"><span class="sign">—</span><span class="caps" id="district">Маршрут</span></div><h1 id="title"></h1><div class="meta" id="routeMeta"></div></div>
+ <div id="mainMenu" class="pane">
+  <div class="caps ember">Санкт-Петербург &nbsp; / &nbsp; Маршрут</div>
+  <h2>Симулятор трамвая СПб</h2>
+  <button class="launch" data-act="free"><span>Свободная поездка<small>Свой вагон, погода и отправная точка</small></span><i>↗</i></button>
+  <div class="row split"><button data-act="config">Настройки</button><button data-act="help">Управление</button></div>
+ </div>
+ <div class="pane" id="freeMenu" hidden>
+  <header class="row split"><h2>Свободная поездка</h2><button data-act="back">Назад</button></header>
+  <div class="field">Вагон</div><div class="option" id="models"></div>
+  <label for="routeChoice">Маршрут</label><select id="routeChoice"></select>
+  <select id="pathChoice" hidden aria-hidden="true"></select>
+  <select id="time" hidden aria-hidden="true"></select>
+  <label for="dir">Направление</label><select id="dir"></select>
+  <label for="start">Начальная остановка</label><select id="start"></select>
+  <div class="spb-grid2">
+   <div>
+    <div class="field">Время года</div>
+    <div class="pill-toggle" id="seasonPill" role="radiogroup" aria-label="Время года">
+     <button type="button" data-val="0">Лето</button>
+     <button type="button" data-val="3" class="on">Зима</button>
+    </div>
+    <select id="season" hidden><option value="0">Лето</option><option value="3" selected>Зима</option></select>
+   </div>
+   <div>
+    <div class="field">День недели</div>
+    <div class="pill-toggle" id="dayPill" role="radiogroup" aria-label="День недели">
+     <button type="button" data-val="0" class="on">Будни</button>
+     <button type="button" data-val="1">Выходные</button>
+    </div>
+    <select id="day" hidden><option>Будний</option><option>Выходной</option></select>
+   </div>
+  </div>
+  <div class="slider-block">
+   <div class="row split"><span class="field" style="margin:0">Стартовое время суток</span><b id="timeOfDayLabel" class="small">День · 13:00</b></div>
+   <div class="icon-row" id="timeIcons">
+    <button type="button" data-idx="0" title="Утро · 07:30"><svg viewBox="0 0 24 24"><path d="M12 3v3m-6.4 2.6 2.1 2.1m10.6-2.1-2.1 2.1M4 17h16M7 17a5 5 0 0 1 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>Утро</span></button>
+    <button type="button" data-idx="1" class="on" title="День · 13:00"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2-2.1 2.1m-10 10-2.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>День</span></button>
+    <button type="button" data-idx="2" title="Вечер · 19:30"><svg viewBox="0 0 24 24"><path d="M12 10V4m-5.5 7.5 1.8 1.8m9.4-1.8-1.8 1.8M3 18h18M7 18a5 5 0 0 1 10 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>Вечер</span></button>
+    <button type="button" data-idx="3" title="Ночь · 23:30"><svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg><span>Ночь</span></button>
+   </div>
+   <input type="range" id="timeSlider" class="spb-range" min="0" max="3" step="1" value="1">
+   <select id="timeOfDay" hidden><option value="27000">Утро · 07:30</option><option value="46800" selected>День · 13:00</option><option value="70200">Вечер · 19:30</option><option value="84600">Ночь · 23:30</option></select>
+  </div>
+  <div class="slider-block">
+   <div class="row split"><span class="field" style="margin:0">Погода</span><b id="weatherLabel" class="small">Ясно</b></div>
+   <div class="icon-row" id="weatherIcons">
+    <button type="button" data-idx="0" class="on" title="Ясно"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5m0 14v2.5M2.5 12H5m14 0h2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ясно</span></button>
+    <button type="button" data-idx="1" title="Дождь"><svg viewBox="0 0 24 24"><path d="M6.5 14h11a3.5 3.5 0 0 0 .5-6.9A5 5 0 0 0 8.2 6.5 4 4 0 0 0 6.5 14Z" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="m9 17-1 3m5-3-1 3m5-3-1 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Дождь</span></button>
+    <button type="button" data-idx="2" title="Снег"><svg viewBox="0 0 24 24"><path d="M6.5 14h11a3.5 3.5 0 0 0 .5-6.9A5 5 0 0 0 8.2 6.5 4 4 0 0 0 6.5 14Z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="13" cy="19.5" r="1" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1" fill="currentColor"/></svg><span>Снег</span></button>
+    <button type="button" data-idx="3" title="Метель"><svg viewBox="0 0 24 24"><path d="M4 9h11a2 2 0 1 0-2-2M3 13h15a2 2 0 1 1-2 2M5 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>Метель</span></button>
+   </div>
+   <input type="range" id="weatherSlider" class="spb-range" min="0" max="3" step="1" value="0">
+   <select id="weather" hidden><option>ясно</option><option>дождь</option><option>снег</option><option>метель</option></select>
+  </div>
+  <select id="mode" hidden aria-hidden="true"><option selected>Вручную</option><option>Автопилот</option><option>Вручную · стрелки</option></select>
+  <input id="anarchyMenu" type="checkbox" hidden aria-hidden="true">
+  <button class="primary" id="go">Начать рейс <span>→</span></button>
+  <div id="info">Время отправления</div>
+ </div>
+</section>
+<section id="hud" hidden><div id="cab">
+<button hidden id="crossPost" aria-label="Пешеходный переход"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="3" fill="#d9f350"/><rect x="3" y="3" width="30" height="30" fill="#1252bf" stroke="white"/><path d="M5 29L18 6L31 29Z" fill="white"/><g fill="#101825"><circle cx="18" cy="14" r="1.7"/><path d="M12 27h3l-1 1h-4zm5 0h3v1h-4zm5 0h2l2 1h-3z"/></g><path d="M14 20l5-4 3 4m-3-4-2 5 5 4m-5-4-4 4" stroke="#101825" fill="none" stroke-linecap="round" stroke-width="2"/></svg></button>
+<div class="glass" hidden id="credit">разработчик <b>MolodanovV</b></div>
+ <div id="trip" class="glass">
+  <div class="pair"><span class="badge5">—</span><strong id="dest"></strong></div>
+  <div id="progress"><i></i></div>
+  <div class="pair"><b id="metres"></b><span id="due"></span></div>
+  <div class="pair"><span id="remain"></span><b id="diff"></b></div>
+ </div>
+ <div id="powerBox" class="glass">
+  <div class="pair"><b id="now"></b><button data-act="pause" aria-label="Пауза"><svg width="20" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M7 4v12M13 4v12"/></svg></button></div>
+  <div class="pair"><b id="volts"></b><span id="cell" hidden></span></div>
+  <div class="pair"><button data-act="map">Схема</button><button data-act="anarchy" id="anarchyBtn" title="Режим «Анархия»: без лимита скорости и сходов">Анархия</button><button data-act="fast" id="rate"></button></div>
+ </div>
+ <div id="alerts"></div>
+ <div id="drive" class="glass">
+  <div id="handle" role="slider" aria-label="Контроллер" aria-valuemin="-4" aria-valuemax="4" tabindex="0">
+   <div class="rail"></div><div id="ticks"></div><div id="grip"><i></i></div>
+  </div>
+  <button data-act="coast" id="zero">Выбег</button>
+ </div>
+ <div id="console5">
+  <div id="dial" class="glass"><div class="pair"><b id="km"></b><div>км/ч<br><strong id="gear"></strong></div><b id="roadLimit"></b></div><div id="ahead"></div><div id="braking"></div></div>
+  <div id="controls">
+   <button data-act="left"><svg width="20" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M16 17v-4L6 3M6 11V3h8"/></svg>Стрелка</button><button data-act="right"><svg width="20" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 17v-4L14 3M14 11V3H6"/></svg>Стрелка</button><button data-act="auto">Авто</button>
+   <button data-act="lb"><svg width="20" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M18 10H2m7-6-7 6 7 6"/></svg>Поворот</button><button data-act="rb"><svg width="20" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M2 10h16m-7-6 7 6-7 6"/></svg>Поворот</button><button data-act="bell">Звонок</button>
+   <button data-act="pan" id="collector" aria-label="Токоприёмник"><svg width="26" height="16" viewBox="0 0 26 16" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 14h20M6 14l13-6L9 2m-5 0h14"/></svg><span id="pole"></span></button>
+   <button data-act="doors" id="gate"></button>
+   <button data-act="em" id="emergency">Экстр.</button><button id="more" aria-expanded="false">Ещё</button>
+  </div>
+ </div>
+ <div id="walking5" hidden>
+  <div id="pad"><button data-walk="KeyW">↑</button><button data-walk="KeyA">←</button><button data-walk="KeyS">↓</button><button data-walk="KeyD">→</button></div>
+  <div><button data-act="use">Действие</button><button data-act="outside">В кабину</button></div>
+ </div>
+ <div id="drawer" class="glass" hidden>
+  <div class="pair"><b id="count"></b><button id="fold">Готово</button></div>
+  <div id="gearbox"></div>
+  <div id="moreInfo"></div>
+ </div>
+</div>
+
+ <div class="tl panel"><div class="row"><span class="sign" id="routeNo">—</span><div class="grow"><div id="target"></div><small id="street"></small></div></div><div id="bar"><i></i></div><div class="row split"><div id="distance"></div><div style="text-align:right"><div id="plan"></div><small id="delay"></small></div></div><div class="lineInfo"><span id="until"></span><b id="lateness"></b></div><div class="lineInfo"><span id="nextStop"></span><b id="nextDist"></b></div><div class="lineInfo spb-pax-row"><span id="paxHud">👥 0 / 0</span><b id="questHud" class="small"></b></div></div>
+ <div class="tc"><div id="aspect" hidden style="background:#10202ef0;border-radius:12px;padding:8px 14px;text-align:center;margin:0 auto 6px;font-weight:600"></div><div id="pedSign" hidden><svg width="23" height="23" viewBox="0 0 24 24"><rect width="24" height="24" rx="3" fill="#165fc5" stroke="white"/><path fill="white" d="M12 2L22 21H2Z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 14l4-3 3 3m-3-3-1 4-3 4m3-4 5 4" stroke="#142331" stroke-width="1.7" fill="none"/></svg><span id="pedText"></span></div><div id="objective" hidden></div><div id="toast" hidden></div></div>
+ <div class="tr panel"><div class="row split"><b id="clock"></b><span id="weatherIcon" class="low small"></span><button data-act="pause" title="Пауза и настройки">Пауза</button></div><div class="row split"><b id="volt"></b><div class="row" hidden><span class="cell"><i id="charge"></i></span><b id="percent"></b></div></div><div class="row split low small" hidden><span id="shoe"></span><span id="range"></span></div><div class="div"></div><div class="row split"><button data-act="map">Схема</button><button data-act="anarchy" id="anarchyBtnDesk">Анархия</button><button data-act="help">Клавиши</button><button data-act="fast" id="speed">×1</button></div></div>
+ <div class="bl panel"><div class="row split" id="reverser"><button data-act="forward">1 Вперёд</button><button data-act="neutral">2 Нейтр.</button><button data-act="backward">3 Назад</button></div><div class="row split"><div class="row"><span id="v">0</span><div><span class="small low">км/ч</span><div id="driveText"></div></div></div><div id="limit">60</div></div><div id="steps"></div><div class="row split small low"><span>Тормоз</span><span>Тяга</span></div><div id="brakeEstimate"></div><div class="div"></div><div class="row split"><span class="low small">Далее</span><b id="after"></b></div></div>
+ <div class="bc"><div id="message"></div><div class="row"><button data-act="left">↖<small>Стрелка</small></button><button data-act="right">↗<small>Стрелка</small></button><button data-act="lb">◀<small>Поворот</small></button><button data-act="rb">▶<small>Поворот</small></button><button id="brakeButton"  data-act="minus" title="Удерживайте для перехода до Т4">S Тормоз</button><button data-act="coast" id="rollButton">X Выбег</button><button data-act="doors" id="doors">Двери</button><button data-act="plus" id="pullButton">W Тяга</button></div></div>
+ <div class="br panel">
+ <div class="ops"><button data-act="outside" id="outside">N Выйти из кабины</button><button data-act="use" id="use">E Действие</button><button data-act="dispatch">Y Диспетчер</button></div><div class="row split"><b id="load"></b><span class="low small" id="crowd"></span></div><div class="div"></div><div id="switch"></div><div class="div"></div><div class="row split"><button data-act="bell">Звонок</button><button data-act="auto" id="pilot">Автопилот</button></div></div>
+ <div id="inspect" class="panel" hidden><div class="row split"><b>Сверка плана</b><button data-act="inspect">×</button></div><div class="small low">Номера OSM и расстояния до точек Excel</div><div><label><input id="filter" type="checkbox"> Только спорные точки</label></div><div><input id="file" type="file" accept="image/*"></div><label>Прозрачность<input id="alpha" type="range" min="0" max="1" step=".01"></label><label>Масштаб<input id="scale" type="range" min=".05" max="4" step=".01" value="1"></label><label>Поворот<input id="rotate" type="range" min="-180" max="180" value="0"></label><small>Сдвиг кадра мышью по карте</small></div>
+</section>
+<div class="copyright">© OpenStreetMap contributors · ODbL</div>
+<div class="layer" hidden id="layer"><article class="modal"><header><h2 id="modalTitle"></h2><button data-act="resume">✕</button></header><div id="content"></div></article></div>
+  <script src="src/main.js"></script>
+</body>
+</html>
