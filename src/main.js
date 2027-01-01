@@ -1,7 +1,7 @@
 'use strict';
 
 (async function bootstrap() {
-  const ENGINE_VER = '20270101-spb-v14';
+  const ENGINE_VER = '20270101-spb-v15';
   const ENGINE_SCRIPTS = [
     'src/engine/math-path.js',
     'src/engine/physics.js',
@@ -60,7 +60,9 @@
       ? requested
       : String(cityCfg.defaultRoute || allowed[0] || '64');
     const routeBase = `data/routes/${encodeURIComponent(routeId)}`;
-    const mapBase = cityCfg.sharedMap ? String(cityCfg.sharedMap).replace(/\/+$/, '') : routeBase;
+    const routeMap = cityCfg.routeMaps && cityCfg.routeMaps[routeId];
+    const mapRoot = routeMap || cityCfg.sharedMap || routeBase;
+    const mapBase = String(mapRoot).replace(/\/+$/, '');
 
     const [
       routeMeta,
