@@ -22,10 +22,15 @@ function spbChallenges(g){
 function spbSaveRecord(g){
  try{
   const rid=String(ROUTE_META?.id||'64'),key='tramSpbRecords1';
-  const all=JSON.parse(localStorage.getItem(key)||'{}');
+  const stored=JSON.parse(localStorage.getItem(key)||'{}');
+  const all=stored&&typeof stored==='object'&&!Array.isArray(stored)?stored:{};
+  const raw=all[rid],cur=raw&&typeof raw==='object'?raw:{};
   const ch=spbChallenges(g),stars=g.anarchy?0:ch.filter(x=>x.ok).length;
-  const cur=all[rid]||{bestStars:0,bestPax:0,trips:0};
-  all[rid]={bestStars:Math.max(cur.bestStars,stars),bestPax:Math.max(cur.bestPax,g.stats?.carried||g.picked||0),trips:cur.trips+1};
+  all[rid]={
+   bestStars:Math.max(Number(cur.bestStars)||0,stars),
+   bestPax:Math.max(Number(cur.bestPax)||0,g.stats?.carried||g.picked||0),
+   trips:(Number(cur.trips)||0)+1
+  };
   localStorage.setItem(key,JSON.stringify(all));
   return {stars,best:all[rid]};
  }catch{return {stars:0,best:null}}
@@ -600,7 +605,7 @@ Object.assign(Game.prototype,{
   this.goal=this.list.findIndex((z,i)=>i>=this.idx&&z.end);
   this.drivers=new Set;this.walkKeys=new Set;this.stats={speed:0,em:0,events:[],tasks:[]};
   this.dirt=.85;this.snow=this.o.weather===3?.36:0;this.aiFrame=0;this.uid=0;this.shared=[];this.markets=new Map;
-  const z=this.stop,ts=departures(z.dir?'5r':'5');
+  const z=this.stop,ts=departures(timetableKeyForDirection(z.dir));
   const i=this.o.trip??ts.reduce((i,x,j)=>Math.abs(x+z.offset-this.o.time)<Math.abs(ts[i]+z.offset-this.o.time)?j:i,0);
   this.plan=tripPlan(this.line,z.dir,i);
   this.t=this.due=this.o.time-this.dwellPlan(this.stop);
@@ -610,7 +615,7 @@ Object.assign(Game.prototype,{
  },
  afterStop(z,good){
   if(z.end&&this.driven>1){this.finish(nameOf(z));
-   const a=departures(this.stop.dir?'5r':'5'),at=mod(this.t-14400,86400)+14400,n=binary(a,at+this.stop.dwell),next=a[n];
+   const a=departures(timetableKeyForDirection(this.stop.dir)),at=mod(this.t-14400,86400)+14400,n=binary(a,at+this.stop.dwell),next=a[n];
    this.plan=tripPlan(this.line,this.stop.dir,n);if(next==null){this.plan.origin=-1;this.finished=this.endOfService=true}
    this.due=this.t+(next!=null&&next-at<1300?next-at-this.stop.dwell:90);this.goal=this.list.findIndex((q,i)=>i>=this.idx&&q.end)}
  },
@@ -620,6 +625,9 @@ Object.assign(Game.prototype,{
   this.lastDelay=this.service?this.t-this.due:this.lastDelay;
   this.finished=!!this.mission;this.step=0;this.task(title);
   this.summary={dest:title,total:this.served,miss:this.missed,score:this.score,meters:this.driven,time:this.age};
+  if(!this.service&&!this.mission&&typeof spbSaveRecord==='function'){
+   this.summary.record=spbSaveRecord(this);
+  }
   if(this.service&&!this.mission){this.stage='parked';this.auto=false}
  },
  setDir(dir){

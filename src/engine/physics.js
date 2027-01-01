@@ -1,5 +1,17 @@
+function directionConfig(dir){
+ const key=Number(dir);
+ return ROUTE_META?.directions?.find(d=>Number(d.key)===key)||ROUTE_META?.directions?.[key]||null;
+}
+function timetableKeyForDirection(dir){
+ const config=directionConfig(dir),key=config?.timetableKey||(Number(dir)?'r':'main');
+ const table=TIMETABLE?.[key];
+ if(!Array.isArray(table?.times)||table.times.length===0){
+  throw new Error('Не найдено расписание для направления '+dir+' маршрута № '+(ROUTE_META?.label||ROUTE_META?.id||'?')+' (ключ: '+key+').');
+ }
+ return key;
+}
 function tripPlan(line,dir,row){
- const dirCfg=ROUTE_META?.directions?.[dir],ttKey=dirCfg?.timetableKey||(dir?'r':'main'),table=TIMETABLE[ttKey],list=line.stops.filter(z=>z.dir===dir);
+ const dirCfg=directionConfig(dir),ttKey=timetableKeyForDirection(dir),table=TIMETABLE[ttKey],list=line.stops.filter(z=>z.dir===dir);
  row=clamp(row,0,table.times.length-1);
  const viaGroup=ROUTE_META?.viaGroup??null,origin=table.times[row],last=list.length-1,via=viaGroup!=null?list.findIndex(z=>z.g===viaGroup):-1;
  const points=[[0,origin]],end=line===LINES[0]&&table.arrivals?table.arrivals[row]:origin+(ROUTE_META?.fallbackDuration??1200);
