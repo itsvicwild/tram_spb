@@ -1,7 +1,7 @@
 'use strict';
 
 (async function bootstrap() {
-  const ENGINE_VER = '20270102-spb-v18.2-hud';
+  const ENGINE_VER = '20270102-spb-v18.3-hud';
   const ENGINE_SCRIPTS = [
     'src/engine/math-path.js',
     'src/engine/physics.js',
