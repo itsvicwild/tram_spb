@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-spb-v18-hud">
-  <link rel="stylesheet" href="styles/hud.css?v=20270102-spb-v18-hud">
-  <link rel="stylesheet" href="styles/mobile.css?v=20270102-spb-v18-hud">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-spb-v18.2-hud">
+  <link rel="stylesheet" href="styles/hud.css?v=20270102-spb-v18.2-hud">
+  <link rel="stylesheet" href="styles/mobile.css?v=20270102-spb-v18.2-hud">
 </head>
 <body><canvas id="world"></canvas><div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 64%,transparent 29%,#01172c33 72%,#010e2260 105%)"></div>
 <section id="setup">
@@ -80,8 +80,7 @@
  </div>
 </section>
 <section id="hud" hidden><div id="cab">
-<button hidden id="crossPost" aria-label="Пешеходный переход"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="3" fill="#d9f350"/><rect x="3" y="3" width="30" height="30" fill="#1252bf" stroke="white"/><path d="M5 29L18 6L31 29Z" fill="white"/><g fill="#101825"><circle cx="18" cy="14" r="1.7"/><path d="M12 27h3l-1 1h-4zm5 0h3v1h-4zm5 0h2l2 1h-3z"/></g><path d="M14 20l5-4 3 4m-3-4-2 5 5 4m-5-4-4 4" stroke="#101825" fill="none" stroke-linecap="round" stroke-width="2"/></svg></button>
-<div class="glass" hidden id="credit">разработчик <b>MolodanovV</b></div>
+<div hidden id="crossPost" aria-hidden="true"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="3" fill="#d9f350"/><rect x="3" y="3" width="30" height="30" fill="#1252bf" stroke="white"/><path d="M5 29L18 6L31 29Z" fill="white"/><g fill="#101825"><circle cx="18" cy="14" r="1.7"/><path d="M12 27h3l-1 1h-4zm5 0h3v1h-4zm5 0h2l2 1h-3z"/></g><path d="M14 20l5-4 3 4m-3-4-2 5 5 4m-5-4-4 4" stroke="#101825" fill="none" stroke-linecap="round" stroke-width="2"/></svg></div>
  <div id="trip" class="glass">
   <div class="pair"><span class="badge5">—</span><strong id="dest"></strong></div>
   <div id="progress"><i></i></div>
