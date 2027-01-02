@@ -50,7 +50,7 @@ function preview(){
 }
 function start(id=0){
  endBrake();
- menu=false;el('setup').hidden=true;el('hud').hidden=false;measureCab();credit.hidden=true;paused=false;el('layer').hidden=true;zoom=1;fast=1;overlay=false;el('inspect').hidden=true;
+ menu=false;el('setup').hidden=true;el('hud').hidden=false;measureCab();paused=false;el('layer').hidden=true;zoom=1;fast=1;overlay=false;el('inspect').hidden=true;
  let o=opts();
  game=new Game(o);
  game.checkpoint();focus=null;roof=heading=0;sound.init();sound.bind(game);accum=0;hTick=-1;last=performance.now();
@@ -417,14 +417,7 @@ function frame(t){
  }
  requestAnimationFrame(frame);sound.run(game)
 }
-const crossPost=el('crossPost'),credit=el('credit');
-let creditTimer;
-crossPost.onclick=()=>{
- if(menu||paused)return;
- clearTimeout(creditTimer);
- credit.hidden=false;
- creditTimer=setTimeout(()=>credit.hidden=true,2000)
-};
+const crossPost=el('crossPost');
 function projectPost(g){
  const s=g.line.stops[0].s+31;
  if(Math.abs(g.span(s))>145){crossPost.hidden=true;return}
