@@ -37,7 +37,7 @@ h2,h3,p{margin:0}h2{font-size:27px;letter-spacing:-.8px;font-weight:650}h3{font-
 @media(min-width:721px) and (max-width:940px){.bc button{padding:9px 5px}.bc{bottom:14px}.br{right:7px}.bl{left:7px}}
 @media(max-height:650px){.bc{bottom:9px}.bc button{padding:7px}.bl,.br{transform:scale(.8)}.bl{transform-origin:bottom left}.br{transform-origin:bottom right}}
 @media(max-width:720px){.bc button{padding:8px 6px;font-size:11px}#message{font-size:11px;white-space:normal;max-width:86vw}.bl,.br{transform:scale(.66)}}
-#cover{position:absolute;inset:0;background:#112539 url("../assets/cover.svg?v=20270102-spb-v15.2") center center/cover no-repeat;z-index:0}
+#cover{position:absolute;inset:0;background:#112539 url("../assets/cover.svg?v=20270102-spb-v15.4") center center/cover no-repeat;z-index:0}
 #setup:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 37%,#06101b55 68%,#07111bd9),linear-gradient(0deg,#071222e6,transparent 26%,transparent 81%,#07152680);z-index:1}
 #setup>*:not(#cover){z-index:2}#setup .pane{position:relative;background:#0e1928f7;box-shadow:0 30px 80px #06141d66;border:1px solid #a6c8df36;border-radius:22px}
 #caption h1{font-size:clamp(34px,4.2vw,72px);line-height:1;margin:13px 0;letter-spacing:-.05em}

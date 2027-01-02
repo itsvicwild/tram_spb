@@ -396,7 +396,7 @@ function frame(t){
   if(menu){}
   else{
    adaptFrame(dt);
-   accum+=Math.min(.5,dt*(game.crash?1:fast));while(accum>=tick){const was=game.crash,prev=game.s;game.update(tick);game._travel=Math.abs(game.s-prev)<1?game.s-prev:0;accum-=tick;if(!was&&game.crash){accum=0;fast=1;endBrake();break}}
+   accum+=Math.min(.25,dt*(game.crash?1:fast));let _sub=0;while(accum>=tick&&_sub++<8){const was=game.crash,prev=game.s;game.update(tick);game._travel=Math.abs(game.s-prev)<1?game.s-prev:0;accum-=tick;if(!was&&game.crash){accum=0;fast=1;endBrake();break}}if(_sub>=8)accum=0;
    if(game.age>=hTick+.095||game.lim!==game.hudLimit||game.over||game.summary){hud(game);game.hudLimit=game.lim;hTick=game.age}
   }
   if(!menu){

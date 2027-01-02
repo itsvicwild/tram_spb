@@ -289,7 +289,7 @@ class Game{
   for(let c of this.other){if(c.retired)continue;let d=this.span(c.s)-FLEET[c.model].length-4-this.consist;if(d>-4&&d<this.block){this.block=d;this.reason='Вагон '+c.line}}
   this.workBlock();if(this.bay||!this.sig)return;let d=this.span(this.sig.s)-this.consist;let mustStop=this.signal(this.sig)!==1;
   if(this.auto&&d>0&&d<150&&this.v>.2){
-   const k=this.line.nodes.get(this.sig.s),plan=plans[k],u=controllerTime(this,k),pred=d/Math.max(this.v,1);
+   const k=this.line.nodes.get(this.sig.s),plan=k==null?null:plans[k],u=plan?controllerTime(this,k):0,pred=d/Math.max(this.v,1);if(!plan)return;
    if(!plan.rail&&u<plan.a&&u+pred>plan.a-1&&d>this.v*this.v/2.65+this.v*1.25)mustStop=true;
    if(plan.rail&&u+pred>=plan.railEnd-.55&&d>this.v*this.v/2.65+this.v*1.25)mustStop=true;
    if(!plan.rail&&u>=plan.a&&u<plan.a+plan.amber&&u+pred<plan.a+plan.amber-.1)mustStop=false
@@ -309,7 +309,10 @@ class Game{
   for(const h of this.hazards){
    let d=this.span(h.s)-this.consist;if(h.finished||h.done||d<-66||d>155)continue;
    if(!h.live){
-    const k=this.line.nodes.get(h.signal.s),phase=plans[k],t=controllerTime(this,k);
+    if(!h.signal){h.done=true;continue}
+    const k=this.line.nodes.get(h.signal.s),phase=k==null?null:plans[k];
+    if(!phase){h.done=true;continue}
+    const t=controllerTime(this,k);
     if(!walkAspect(this,k,0)||(phase.walk?(phase.together?phase.total:phase.railStart):phase.end)-t<16||d<5||railBusy(this,phase))continue;
     h.live=true;h.alert=true;h.safe=false;
    }

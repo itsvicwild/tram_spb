@@ -487,6 +487,11 @@ class RoadTraffic{
   }
  }
  step(g,dt){
+  const _tPos=g.position(g.s);
+  const _tLayer=(typeof spbBridgeHeight==='function'&&spbBridgeHeight(_tPos[0],_tPos[1])>0.8)?1:0;
+  const _tBoxes=g.myBoxes||parts(g,g.m,g.s,true).map(sectionBox);
+  const _nearSignals=(typeof WORLD!=='undefined'&&WORLD&&Array.isArray(WORLD.signals)&&WORLD.signals.length&&typeof spbSignalState==='function')
+   ?WORLD.signals.filter(sg=>Math.abs(sg[0]-_tPos[0])<620&&Math.abs(sg[1]-_tPos[1])<620):[];
   const transfers=[],grid=new Map,hash=p=>Math.floor(p[0]/14)+4096*Math.floor(p[1]/14);
   function put(car){let k=hash(car.p);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(car)}
   const crosswalks=new Map;
@@ -632,26 +637,22 @@ class RoadTraffic{
     if(car.obstacle<Infinity&&!car.bend&&car.obstacle-car.s<room){room=Math.max(0,car.obstacle-car.s);why='obstacle'}
     
     // v13: cars on the SAME layer ALWAYS yield & stop cleanly before the player tram!
-    {
-     const tLayer=(typeof spbBridgeHeight==='function'&&spbBridgeHeight(g.position(g.s)[0],g.position(g.s)[1])>0.8)?1:0;
-     if(car.level===tLayer){
-      const boxes=g.myBoxes||parts(g,g.m,g.s,true).map(sectionBox);
-      const ca=Math.cos(car.p[2]),sa=Math.sin(car.p[2]);
-      for(let bi=0;bi<boxes.length;bi++){
-       const bx=boxes[bi],dx=bx.p[0]-car.p[0],dy=bx.p[1]-car.p[1];
-       if(Math.abs(dx)>44||Math.abs(dy)>44)continue;
-       const fwd=dx*ca+dy*sa,lat=Math.abs(-dx*sa+dy*ca);
-       if(fwd>0.5&&fwd<40&&lat<(car.hw+2.4)){
-        const dStop=Math.max(0,fwd-car.hl-bx.hl-2.8);
-        if(dStop<room){room=dStop;why='tram'}
-       }
+    if(car.level===_tLayer){
+     const ca=Math.cos(car.p[2]),sa=Math.sin(car.p[2]);
+     for(let bi=0;bi<_tBoxes.length;bi++){
+      const bx=_tBoxes[bi],dx=bx.p[0]-car.p[0],dy=bx.p[1]-car.p[1];
+      if(Math.abs(dx)>44||Math.abs(dy)>44)continue;
+      const fwd=dx*ca+dy*sa,lat=Math.abs(-dx*sa+dy*ca);
+      if(fwd>0.5&&fwd<40&&lat<(car.hw+2.4)){
+       const dStop=Math.max(0,fwd-car.hl-bx.hl-2.8);
+       if(dStop<room){room=dStop;why='tram'}
       }
      }
     }
-    if(spbLaneLayer(row.lane.index)===0&&typeof WORLD!=='undefined'&&WORLD&&Array.isArray(WORLD.signals)&&WORLD.signals.length&&typeof spbSignalState==='function'){
+    if(car.level===0&&_nearSignals.length){
      const cx=car.p[0],cy=car.p[1],ca=Math.cos(car.p[2]),sa=Math.sin(car.p[2]);
-     for(let si=0;si<WORLD.signals.length;si++){
-      const sg=WORLD.signals[si],dx=sg[0]-cx,dy=sg[1]-cy;
+     for(let si=0;si<_nearSignals.length;si++){
+      const sg=_nearSignals[si],dx=sg[0]-cx,dy=sg[1]-cy;
       if(Math.abs(dx)>46||Math.abs(dy)>46)continue;
       const fwd=dx*ca+dy*sa,lat=Math.abs(-dx*sa+dy*ca);
       if(fwd>3.5&&fwd<44&&lat<11.5){
@@ -778,11 +779,13 @@ class RoadTraffic{
  advance(g){
   if(distance(g.position(g.s),this.origin)>13||this.idx!==g.idx||Math.abs((this.screen||0)-(this.oldScreen||0))>60){this.sync(g);this.idx=g.idx;this.oldScreen=this.screen}
   else if(g.age-this.last>=.05-1e-7)this.updateRules(g)
-  let t=g.age-this.last;
-  while(t>=.05-1e-7){
+  let t=g.age-this.last,steps=0;
+  if(t>.25){this.last=g.age-.05;t=.05}
+  while(t>=.05-1e-7&&steps++<4){
    for(const row of this.rows.values())for(const car of row.cars)car.previous=car.p;
    this.step(g,.05);t-=.05;this.last+=.05
   }
+  if(steps>=4)this.last=g.age;
   this.blend=clamp(t/.05,0,1)
  }
 }
