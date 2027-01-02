@@ -93,8 +93,5 @@
     "Литейный пр.",
     "Троицкий мост"
   ],
-  "routeMaps": {
-    "3": "data/maps/central",
-    "H1": "data/maps/h1"
-  }
+  "routeMaps": {}
 }

@@ -1,7 +1,7 @@
 'use strict';
 
 (async function bootstrap() {
-  const ENGINE_VER = '20270102-spb-v15.1';
+  const ENGINE_VER = '20270102-spb-v15.2';
   const ENGINE_SCRIPTS = [
     'src/engine/math-path.js',
     'src/engine/chunks.js',
@@ -62,7 +62,7 @@
       : String(cityCfg.defaultRoute || allowed[0] || '64');
     const routeBase = `data/routes/${encodeURIComponent(routeId)}`;
     const routeMap = cityCfg.routeMaps && cityCfg.routeMaps[routeId];
-    const mapRoot = routeMap || cityCfg.sharedMap || routeBase;
+    const mapRoot = cityCfg.sharedMap || routeMap || routeBase;
     const mapBase = String(mapRoot).replace(/\/+$/, '');
 
     const [
