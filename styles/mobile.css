@@ -2,11 +2,8 @@
 #cab #drive{left:auto;right:0}
 #cab #console5,#cab #drawer{right:auto;left:0}
 #cab #dial{position:static;width:auto}
-#cab #crossPost{position:absolute;top:0;left:0;background:transparent;border:none;width:46px;height:46px;box-shadow:none;padding:0;will-change:transform}
+#cab #crossPost{position:absolute;top:0;left:0;background:transparent;border:none;width:46px;height:46px;box-shadow:none;padding:0;pointer-events:none;will-change:transform}
 #crossPost svg{width:32px;height:32px;filter:drop-shadow(1px 2px 2px #0715279c)}
-#crossPost:hover svg{filter:drop-shadow(0 0 5px white)}
-#cab #credit{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);padding:11px 17px;border-radius:13px;font-size:15px;white-space:nowrap;pointer-events:none;z-index:4;box-shadow:0 3px 12px #0003}
-#credit b{color:#86f4da}
 @media (orientation:landscape) and (max-height:520px){
  #cab #dial{position:fixed;left:auto;right:calc(var(--rt) + 88px);bottom:var(--dn);width:139px;margin:0}
 }
