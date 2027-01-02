@@ -83,7 +83,7 @@ class Game{
   this.o=o;this.line=LINES[o.track??+o.depot];this.m=FLEET[o.model];this.list=this.line.stops;
   this.start=o.start;this.idx=o.start;this.s=this.stop.s+this.m.length/2;this.nextS=this.s;this.t=o.time;this.skyT=o.time;this.due=o.time;this.load=Math.round((this.m.nom||200)*0.22*spbRushFactor(o.time,o.day));this.v=0;this.a=0;this.step=0;this.dir=1;
   this.rate=0;this.seed=rng(75489+o.start+o.time);this.age=0;this.batt=1;this.range=o.ext?SERVICE.battery:this.m.range;
-  this.panto=+this.wire;this.pant=this.wire;this.bat=!this.wire;this.onBatterySection=!this.wire;this.on=true;this.em=false;this.lamp=true;this.inside=true;this.sand=false;this.wiper=false;this.blink=0;
+  this.panto=+this.wire;this.pant=this.wire;this.bat=!this.wire;this.onBatterySection=!this.wire;this.on=false;this.em=false;this.lamp=true;this.inside=true;this.sand=false;this.wiper=false;this.blink=0;
   this.stepScale=SERVICE.step.slice();this.sign=0;this.score=0;this.served=0;this.missed=0;this.picked=0;this.dropped=0;this.viol=0;this.events=[];this.auto=o.auto;this.anarchy=!!o.anarchy;this.driven=0;
   this.note='';this.until=0;this.busy=0;this.people=[];this.queues=new Map;this.walk=[];this.door=0;this.past=[];this.state='shut';this.handled=false;this.reopen=false;this.announced=false;
   this.switches=this.line.changes.map(w=>({...w,actual:((w.depot&&o.depot)||(o.hard&&w.s>this.s+7))?-w.key:w.key,lock:false,flip:0}));
@@ -340,8 +340,9 @@ class Game{
  }
  failure(why,lim){if(this.anarchy)return;if(!this.over&&!this.crash){this.crash={why,lim,speed:this.v*3.6,at:this.age};this.em=true;this.step=0;this.sound('crash');this.log(why)}}
  pilot(){
+  if(!this.on){this.step=0;this.v=this.a=0;return}
   if(this.stage==='approach'){this.step=this.faultGap<1.38?-4:1;return}
-  this.dir=1;this.on=true;this.sand=this.o.weather>1;this.em=false;this.sign=0;
+  this.dir=1;this.sand=this.o.weather>1;this.em=false;this.sign=0;
   if(this.state!=='shut'){if(this.state==='open'&&this.waited>4&&(!this.handled||this.t>=this.departure-3.3)&&this.busy<=0&&!this.walk.some(w=>['out','in'].includes(w.type))&&(!this.handled||(!this.wait.length||this.people.length>=this.m.max)&&!this.exit.length))this.close();return}
   if(this.here&&Math.abs(this.dist)<6.6){if(!this.service)this.open();else this.passService();return}
   let v=this.v,k=this.o.weather===3?.65:.86,target=Math.min(13.45,this.lim/3.6-.41);if(this.coupled)target=2.28;
