@@ -1,55 +1,113 @@
 {
-  "feature_count": 26041,
-  "central_map_bytes": 9711732,
-  "points": 4578,
-  "forward_points": 2302,
-  "reverse_points": 2277,
-  "total_length_m": 16919.73,
-  "forward_length_m": 8480.777,
-  "reverse_length_m": 8438.952,
-  "forward_stop_count": 20,
-  "reverse_stop_count": 19,
-  "stop_ids_unique_by_direction": true,
-  "min_stop_gap_m": 220.129,
-  "all_stops_have_platform_refs_or_fallback": true,
-  "forward_endpoint_gap_m": 0.0,
-  "timetable_fwd_departures": 90,
-  "timetable_rev_departures": 88,
-  "timetable_fwd_first_last": [
-    21480,
-    86100
-  ],
-  "timetable_rev_first_last": [
-    22800,
-    86760
-  ],
-  "platform_nodes_from_osm": 36,
-  "platform_fallbacks": 2,
-  "platform_offsets_max_m": 15.521,
-  "osm_platform_nodes_tagged_tram": true,
-  "missing_platform_relations": 2,
-  "road_ways_selected": 931,
-  "directed_road_corridors": 1142,
-  "straight_continuations": 574,
-  "road_classes": {
-    "secondary": 216,
-    "residential": 297,
-    "primary": 148,
-    "unclassified": 36,
-    "tertiary": 187,
-    "tertiary_link": 8,
-    "secondary_link": 7,
-    "primary_link": 2,
-    "living_street": 4
+  "route": "H1",
+  "status": "geometry-prepared-not-browser-tested",
+  "source": "OpenStreetMap extract dated 2027-01-01 + existing route 30 rail geometry",
+  "coordinate_system": "same local metric projection as existing tram_spb routes; X east, Y positive south",
+  "points": 7308,
+  "length_m": 16991.8581,
+  "turn_m": 8402.4039,
+  "stops_total": 38,
+  "stops_per_direction": {
+    "outbound": 19,
+    "return": 19
   },
-  "traffic_model": "OSM-derived straight-through car traffic; 38 modelled road controllers; pedestrian phases at mapped crossings; 12s tram priority + 4s clearance on 13 rail crossings; no turning movements",
-  "straight_road_continuations": 574,
-  "road_controller_count": 38,
-  "road_signal_control": "generated two-phase road controllers with mapped pedestrian phases and tram priority; timing is modelled",
-  "signal_intersection_controllers": 38,
-  "controlled_road_approaches": 117,
-  "tram_signalised_crossings": 13,
-  "osm_pedestrian_crossing_marks": 112,
-  "road_signal_heads": 117,
-  "pedestrian_crossing_features": 112
+  "stops_outbound": [
+    "Малая Охта (кольцо)",
+    "Гранитная улица",
+    "Рижская улица",
+    "Таллинская улица",
+    "станция метро «Новочеркасская»",
+    "улица Стахановцев",
+    "станция метро «Площадь Александра Невского»",
+    "Исполкомская улица",
+    "Полтавская улица",
+    "Суворовский проспект",
+    "станция метро «Площадь Восстания»",
+    "Литейный проспект",
+    "станция метро «Гостиный двор»",
+    "станция метро «Невский проспект»",
+    "Большая Конюшенная улица",
+    "Малая Морская улица",
+    "Дворцовый проезд",
+    "Дворцовая площадь",
+    "Биржевая площадь"
+  ],
+  "new_stops": [
+    "улица Стахановцев",
+    "отдельная остановка Н1 у автобусных платформ м. Площадь Александра Невского"
+  ],
+  "alex_nevsky": {
+    "route30_old_stop_kept_separate": true,
+    "track_center_spacing_m": 5.2,
+    "island_platform_width_m": 3.0,
+    "platform_overlap_pct": 96.7
+  },
+  "stakhanovtsev": {
+    "track_center_spacing_m": 3.91,
+    "island_platform_width_m": 1.95,
+    "platform_overlap_pct": 98.0,
+    "access_ends_at_osm_bus_platform": true
+  },
+  "vosstaniya_obelisk_centerline_clearance_m": {
+    "outbound": 28.4,
+    "return": 11.9
+  },
+  "palace_square_approaches": {
+    "outbound_connector_length_m": 102.977,
+    "return_connector_length_m": 103.547,
+    "outbound_length_to_chord_ratio": 1.0023,
+    "return_length_to_chord_ratio": 1.0022,
+    "side_loop_removed": true,
+    "palace_square_stops_on_mainline": true
+  },
+  "palace_bridge": {
+    "rail_guides": 2,
+    "max_alignment_error_m": 0.007
+  },
+  "speed_limit_sections": 20,
+  "switches": 1,
+  "switch_default": "right (key=1)",
+  "zebra_chainages": 70,
+  "map_features": 2938,
+  "road_surface_areas": 439,
+  "world_signals": 74,
+  "world_crossings": 81,
+  "traffic_lanes": 0,
+  "road_infra_connections": 0,
+  "timetable": {
+    "departures_each_direction": 103,
+    "modelled_window": "06:00–23:00",
+    "nominal_headway_minutes": 10,
+    "official": false
+  },
+  "engine_requirement": "20270102-spb-v17 or newer (routeMaps + explicit zebra chainages)",
+  "engine_support": {
+    "status": "merged_to_main",
+    "version": "20270102-spb-v17",
+    "commit": "f85ff39897aa89320b6824632c1690a60d57ea22",
+    "route_data_published": false
+  },
+  "validation": {
+    "json_schema": "passed",
+    "chainage_and_stop_alignment": "passed",
+    "direct_palace_approaches": "passed",
+    "palace_bridge_guides": "passed",
+    "alexander_nevsky_stop_separation": "passed",
+    "stakhanovtsev_platform_access": "passed",
+    "obelisk_clearance": "passed",
+    "browser_runtime": "not_tested",
+    "road_traffic_simulation": "not_connected"
+  },
+  "notes": [
+    "The two tracks follow one continuous central road corridor. Stops on Bolshaya Konyushennaya and Malaya Morskaya do not create side spurs.",
+    "After Dvortsoviy Proezd the route continues directly across Palace Square and onto Dvortsoviy Bridge; the old side-loop to the Palace Square stop has been removed.",
+    "The H1 Alexander Nevsky stop is at the current bus-stop area, separate from the existing route 30 tram stop.",
+    "The two H1 tracks are locally realigned at the Alexander Nevsky platforms to create a shared 3m island platform.",
+    "A new island stop is added at ul. Stakhanovtsev using the current OSM bus platform as its access landmark.",
+    "Birzhevaya terminal is a fixed geometric turnback with a switch marker; its in-game operation has not been browser-tested.",
+    "The timetable is hypothetical and is not an official service timetable.",
+    "Road-traffic lane simulation and real traffic-signal phase controllers are not connected for H1 yet.",
+    "JSON/schema and route geometry have been validated; browser runtime has not been tested."
+  ],
+  "zebra_source": "explicit route-specific chainages"
 }
