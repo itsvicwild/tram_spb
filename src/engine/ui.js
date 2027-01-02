@@ -20,7 +20,7 @@ function art(id){
 }
 el('models').innerHTML=FLEET.map((m,i)=>'<button class="choice'+(i===model?' on':'')+'" data-model="'+i+'">'+art(i)+m.name+'</button>').join('');
 const sel=id=>el(id).selectedIndex,option=(value,label)=>'<option value="'+value+'">'+label+'</option>';
-let quality=2;try{const sg=localStorage.getItem('tramSpbGfx1');if(sg!==null&&['0','1','2'].includes(sg))quality=+sg}catch{}
+let quality=2,obkatkaMode=false;try{const sg=localStorage.getItem('tramSpbGfx1');if(sg!==null&&['0','1','2'].includes(sg))quality=+sg}catch{}
 function pane(id){
  for(const a of ['mainMenu','freeMenu'])el(a).hidden=id!==a;
  el(id).scrollTop=0
@@ -49,11 +49,21 @@ function preview(){
  el('routeMeta').innerHTML=[meters(end.s-begin.s),'Остановок · '+(end.index-o.start+1),clock(o.time,false)+(CITY_CFG?.tzLabel?' '+CITY_CFG.tzLabel:'')].join('<i class="dot"></i>');
 }
 function start(id=0){
+ if(obkatkaMode&&el('obkatkaStart')){
+  const [or,os]=String(el('obkatkaStart').value||'64:0').split(':');
+  const curRoute=String(new URLSearchParams(location.search).get('route')||CITY_CFG?.defaultRoute||'64');
+  if(or&&or!==curRoute){
+   location.search='?route='+encodeURIComponent(or)+'&free=1&start='+encodeURIComponent(os||'0');
+   return;
+  }
+ }
  endBrake();
  menu=false;el('setup').hidden=true;el('hud').hidden=false;measureCab();credit.hidden=true;paused=false;el('layer').hidden=true;zoom=1;fast=1;overlay=false;el('inspect').hidden=true;
  let o=opts();
+ if(obkatkaMode){o.freeDrive=true;const _qs=new URLSearchParams(location.search);if(_qs.get('s')){o.start=0;}else{const [,os]=String(el('obkatkaStart')?.value||'64:0').split(':');const maxSt=Math.max(0,(LINES[0]?.stops?.length||1)-1);o.start=Math.min(maxSt,Math.max(0,+(os||0)));}}
  game=new Game(o);
- el('drawer').hidden=true;game.checkpoint();focus=null;roof=heading=0;sound.init();sound.bind(game);accum=0;hTick=-1;last=performance.now();
+ el('drawer').hidden=true;game.checkpoint();focus=null;roof=heading=0;sound.init();if(game.freeDrive&&typeof spbRestoreFreeSession==='function')spbRestoreFreeSession(game);
+ sound.bind(game);accum=0;hTick=-1;last=performance.now();
 }
 function home(){pane('mainMenu');menu=true;paused=false;el('setup').hidden=false;el('hud').hidden=true;el('layer').hidden=true;sound.clear();preview()}
 function modal(title,html,mode='pause'){
@@ -171,7 +181,11 @@ function departuresPanel(){
 function act(x){
  let G=game;
  if(x==='departures')return departuresPanel();if(x==='help')return help();if(x==='home')return home();if(x==='resume')return resume();
- if(menu){if(x==='free')pane('freeMenu');if(x==='back')pane('mainMenu');if(x==='config')settings();return}
+ if(menu){
+  if(x==='free'){obkatkaMode=false;const ob=el('obkatkaBox');if(ob)ob.hidden=true;const rl=el('routeChoiceLbl');if(rl)rl.hidden=false;if(el('routeChoice'))el('routeChoice').hidden=false;if(el('dir'))el('dir').hidden=false;if(el('start'))el('start').hidden=false;const h2=document.querySelector('#freeMenu h2');if(h2)h2.textContent='Выбор маршрута';if(el('go'))el('go').innerHTML='Начать рейс <span>→</span>';pane('freeMenu');}
+  if(x==='obkatka'){obkatkaMode=true;const ob=el('obkatkaBox');if(ob)ob.hidden=false;const rl=el('routeChoiceLbl');if(rl)rl.hidden=true;if(el('routeChoice'))el('routeChoice').hidden=true;if(el('dir'))el('dir').hidden=true;if(el('start'))el('start').hidden=true;const h2=document.querySelector('#freeMenu h2');if(h2)h2.textContent='Обкатка';if(el('go'))el('go').innerHTML='Начать обкатку <span>→</span>';pane('freeMenu');}
+  if(x==='back')pane('mainMenu');if(x==='config')settings();return
+ }
  if(x==='reset'){if(!G.over&&(G.mission||G.o.depot||G.o.intersection&&!G.served))return start(G.mission);endBrake();G.reset();sound.bind(G);fast=1;accum=0;roof=heading=0;G.traffic=null;sound.clear();focus=null;hTick=-1;return resume()}
  if(x==='pause'){endBrake();if(paused)resume();else settings();return}
  if(x==='anarchy'){G.anarchy=!G.anarchy;const cb=el('anarchyMenu');if(cb)cb.checked=G.anarchy;G.log(G.anarchy?'Анархия ВКЛ · без лимита и сходов':'Анархия ВЫКЛ · обычный режим');hTick=-1;hud(G);return}
@@ -312,7 +326,11 @@ function hud(G){
  text('clock',clock(G.skyT??G.t));
  const _cap=G.m?.max||G.m?.nom||260,_ld=Math.round(G.load||0);
  text('paxHud','Пасс. '+_ld+' / '+_cap);
- if(typeof spbChallenges==='function'){
+ if(G.freeDrive&&typeof spbFreeQuests==='function'){
+  const _fq=spbFreeQuests(G),_fok=_fq.filter(x=>x.ok).length;
+  const _tr=(typeof spbFreeTransfers==='function')?spbFreeTransfers(G):[];
+  text('questHud',_tr.length?_tr[0].label:(G.anarchy?'Обкатка · Фан':'Обкатка ★ '+_fok+'/'+_fq.length));
+ }else if(typeof spbChallenges==='function'){
   const _ch=spbChallenges(G),_ok=_ch.filter(x=>x.ok).length;
   text('questHud',G.anarchy?'Фан-режим':'★ '+_ok+'/'+_ch.length);
  }text('weatherIcon',['Ясно','Дождь','Снег','Метель'][G.o.weather]);
@@ -469,7 +487,9 @@ addEventListener('resize',measureCab);
 })();
 
 stops();
-if(new URLSearchParams(location.search).get('menu')==='free')pane('freeMenu');
+const _sp=new URLSearchParams(location.search);
+if(_sp.get('menu')==='free')pane('freeMenu');
+if(_sp.get('free')==='1'){obkatkaMode=true;const _st=_sp.get('start');const _cur=String(_sp.get('route')||CITY_CFG?.defaultRoute||'64');if(el('obkatkaStart'))el('obkatkaStart').value=_cur+':'+(_st||'0');setTimeout(()=>start(0),50);}
 requestAnimationFrame(frame);
 
 // v10 Material pill toggles & icon range sliders
@@ -552,3 +572,5 @@ requestAnimationFrame(frame);
  });
  loadMenuPrefs();
 })();
+
+if(el('questHud'))el('questHud').onclick=()=>{if(!game||!game.freeDrive||typeof spbFreeTransfers!=='function')return;const tr=spbFreeTransfers(game);if(tr.length)spbJumpRoute(game,tr[0].to,tr[0].toS);};

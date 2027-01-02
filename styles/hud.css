@@ -12,7 +12,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #cab button:active,#cab button.on{background:#0b6257d9;color:#b5fff1;border-color:#78ead0}
 #cab button b{font:700 19px/1 Arial}
 #cab .pair{display:flex;gap:5px;align-items:center;justify-content:space-between}
-#trip{left:0;top:0;width:min(302px,100% - 135px);padding:9px 11px;height:var(--top)}
+#trip{left:0;top:0;width:min(302px,100% - 135px);padding:9px 11px;min-height:var(--top);height:auto}
 #trip .pair:first-child{justify-content:start;gap:9px;height:33px}
 #dest{font-size:13px;letter-spacing:-.25px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .badge5{border-radius:8px;display:grid;place-items:center;flex:none;width:31px;height:29px;font-size:20px;font-weight:760;background:var(--hot)}
@@ -91,3 +91,5 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .spb-pax-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #ffffff24;font-size:12.5px}
 #paxHud{display:inline-block;background:#12332c;border:1px solid #35c29488;color:#ebfff7;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
 #questHud{display:inline-block;background:#362a11;border:1px solid #ffcb6677;color:#ffe29b;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap}
+
+#trip .spb-pax-row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;font-size:11px}

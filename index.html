@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/base.css?v=20270102-spb-v16">
-  <link rel="stylesheet" href="styles/hud.css?v=20270102-spb-v16">
-  <link rel="stylesheet" href="styles/mobile.css?v=20270102-spb-v16">
+  <link rel="stylesheet" href="styles/base.css?v=20270102-spb-v17.2">
+  <link rel="stylesheet" href="styles/hud.css?v=20270102-spb-v17.2">
+  <link rel="stylesheet" href="styles/mobile.css?v=20270102-spb-v17.2">
 </head>
 <body><canvas id="world"></canvas><div aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 64%,transparent 29%,#01172c33 72%,#010e2260 105%)"></div>
 <section id="setup">
@@ -23,12 +23,27 @@
   <div class="caps ember">Санкт-Петербург &nbsp; / &nbsp; Маршрут</div>
   <h2>Симулятор трамвая СПб</h2>
   <button class="launch" data-act="free"><span>Выбор маршрута<small>Маршрут, вагон, погода и старт</small></span><i>↗</i></button>
+  <button class="launch obkatka-btn" data-act="obkatka"><span>Обкатка<small>Свободный выезд, стрелки и мини-задачи</small></span><i>→</i></button>
   <div class="row split"><button data-act="config">Настройки</button><button data-act="help">Управление</button></div>
  </div>
  <div class="pane" id="freeMenu" hidden>
   <header class="row split"><h2>Выбор маршрута</h2><button data-act="back">Назад</button></header>
   <div class="field">Вагон</div><div class="option" id="models"></div>
-  <label for="routeChoice">Маршрут</label><select id="routeChoice"></select>
+  <div id="obkatkaBox" hidden>
+   <label for="obkatkaStart">Точка отправления («Обкатка»)</label>
+   <select id="obkatkaStart">
+    <option value="64:0">Ладожская</option>
+    <option value="30:10">пл. Александра Невского</option>
+    <option value="30:6">Новочеркасская</option>
+    <option value="H1:12">Гостиный двор / Невский</option>
+    <option value="3:0">пл. Ленина / Финляндский вокзал</option>
+    <option value="3:19">пл. Репина</option>
+    <option value="8:7">Хасанская ул.</option>
+    <option value="64:14">Ржевка</option>
+   </select>
+   <div class="small obkatka-note">Без конечной цели: переключение стрелок Q/E, динамические мини-задачи и рекорд ★.</div>
+  </div>
+  <label for="routeChoice" id="routeChoiceLbl">Маршрут</label><select id="routeChoice"></select>
   <select id="pathChoice" hidden aria-hidden="true"></select>
   <select id="time" hidden aria-hidden="true"></select>
   <label for="dir">Направление</label><select id="dir"></select>
@@ -87,6 +102,7 @@
   <div id="progress"><i></i></div>
   <div class="pair"><b id="metres"></b><span id="due"></span></div>
   <div class="pair"><span id="remain"></span><b id="diff"></b></div>
+  <div class="pair spb-pax-row"><span id="paxHud">Пасс. 0 / 0</span><b id="questHud" class="small"></b></div>
  </div>
  <div id="powerBox" class="glass">
   <div class="pair"><b id="now"></b><button data-act="pause" aria-label="Пауза"><svg width="20" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M7 4v12M13 4v12"/></svg></button></div>
@@ -121,7 +137,7 @@
  </div>
 </div>
 
- <div class="tl panel"><div class="row"><span class="sign" id="routeNo">—</span><div class="grow"><div id="target"></div><small id="street"></small></div></div><div id="bar"><i></i></div><div class="row split"><div id="distance"></div><div style="text-align:right"><div id="plan"></div><small id="delay"></small></div></div><div class="lineInfo"><span id="until"></span><b id="lateness"></b></div><div class="lineInfo"><span id="nextStop"></span><b id="nextDist"></b></div><div class="lineInfo spb-pax-row"><span id="paxHud">Пасс. 0 / 0</span><b id="questHud" class="small"></b></div></div>
+ <div class="tl panel"><div class="row"><span class="sign" id="routeNo">—</span><div class="grow"><div id="target"></div><small id="street"></small></div></div><div id="bar"><i></i></div><div class="row split"><div id="distance"></div><div style="text-align:right"><div id="plan"></div><small id="delay"></small></div></div><div class="lineInfo"><span id="until"></span><b id="lateness"></b></div><div class="lineInfo"><span id="nextStop"></span><b id="nextDist"></b></div></div>
  <div class="tc"><div id="aspect" hidden style="background:#10202ef0;border-radius:12px;padding:8px 14px;text-align:center;margin:0 auto 6px;font-weight:600"></div><div id="pedSign" hidden><svg width="23" height="23" viewBox="0 0 24 24"><rect width="24" height="24" rx="3" fill="#165fc5" stroke="white"/><path fill="white" d="M12 2L22 21H2Z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 14l4-3 3 3m-3-3-1 4-3 4m3-4 5 4" stroke="#142331" stroke-width="1.7" fill="none"/></svg><span id="pedText"></span></div><div id="objective" hidden></div><div id="toast" hidden></div></div>
  <div class="tr panel"><div class="row split"><b id="clock"></b><span id="weatherIcon" class="low small"></span><button data-act="pause" title="Пауза и настройки">Пауза</button></div><div class="row split"><b id="volt"></b><div class="row" hidden><span class="cell"><i id="charge"></i></span><b id="percent"></b></div></div><div class="row split low small" hidden><span id="shoe"></span><span id="range"></span></div><div class="div"></div><div class="row split"><button data-act="map">Схема</button><button data-act="anarchy" id="anarchyBtnDesk">Анархия</button><button data-act="help">Клавиши</button><button data-act="fast" id="speed">×1</button></div></div>
  <div class="bl panel"><div class="row split" id="reverser"><button data-act="forward">1 Вперёд</button><button data-act="neutral">2 Нейтр.</button><button data-act="backward">3 Назад</button></div><div class="row split"><div class="row"><span id="v">0</span><div><span class="small low">км/ч</span><div id="driveText"></div></div></div><div id="limit">60</div></div><div id="steps"></div><div class="row split small low"><span>Тормоз</span><span>Тяга</span></div><div id="brakeEstimate"></div><div class="div"></div><div class="row split"><span class="low small">Далее</span><b id="after"></b></div></div>

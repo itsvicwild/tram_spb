@@ -7,6 +7,79 @@ function spbRushFactor(skyT, dayIdx){
  const pm=Math.exp(-((h-18.2)**2)/2.6)*0.95;
  return clamp((0.45+am+pm)*wknd,0.28,1.55);
 }
+function spbFreeTransfers(g){
+ if(!g||!g.freeDrive||typeof WORLD==='undefined'||!Array.isArray(WORLD.transfers))return [];
+ const cur=String((typeof ROUTE_META!=='undefined'&&ROUTE_META?.id)||'64');
+ return WORLD.transfers.filter(tr=>tr.from===cur&&Math.abs((g.s||0)-tr.fromS)<=95);
+}
+function spbSerializeFreeSession(g,toRoute,toS){
+ return {
+  route:String(toRoute),
+  s:Number(toS)||0,
+  v:Number(g.v)||0,
+  skyT:Number(g.skyT??g.t)||46800,
+  t:Number(g.t)||46800,
+  load:Math.round(g.load||0),
+  anarchy:!!g.anarchy,
+  model:g.o?.model||0,
+  season:g.o?.season??3,
+  day:g.o?.day||0,
+  weather:g.o?.weather||0,
+  freeStats:{...(g.freeStats||{dist:0,maxKmh:0,swFlips:0,stopsDone:0,em:0})},
+  ts:Date.now()
+ };
+}
+function spbJumpRoute(g,toRoute,toS){
+ const snap=spbSerializeFreeSession(g,toRoute,toS);
+ try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem('tramSpbFreeSession1',JSON.stringify(snap))}catch{}
+ if(typeof location!=='undefined'){
+  location.search='?route='+encodeURIComponent(snap.route)+'&free=1&s='+encodeURIComponent(String(Math.round(snap.s)));
+ }
+ return snap;
+}
+function spbRestoreFreeSession(g){
+ try{
+  if(typeof sessionStorage==='undefined')return false;
+  const raw=sessionStorage.getItem('tramSpbFreeSession1');
+  if(!raw)return false;
+  const snap=JSON.parse(raw);
+  sessionStorage.removeItem('tramSpbFreeSession1');
+  if(!snap||!Number.isFinite(snap.s))return false;
+  const L=g.line?.len||10000;
+  g.s=Math.max(5,Math.min(L-5,snap.s));
+  g.v=Math.max(0,Number(snap.v)||0);
+  g.skyT=Number.isFinite(snap.skyT)?snap.skyT:g.skyT;
+  g.t=Number.isFinite(snap.t)?snap.t:g.t;
+  g.load=Math.max(0,Math.round(snap.load||g.load));
+  g.anarchy=!!snap.anarchy;
+  g.freeDrive=true;
+  if(snap.freeStats)g.freeStats={...g.freeStats,...snap.freeStats};
+  return true;
+ }catch{return false}
+}
+function spbFreeQuests(g){
+ const fs=g.freeStats||{dist:0,maxKmh:0,swFlips:0,stopsDone:0,em:0};
+ const distKm=fs.dist/1000;
+ const carried=g.picked||0;
+ const viol=g.viol||0;
+ const em=fs.em||0;
+ const qs=[
+  {id:'dist2',label:'Проехать 2 км без штрафов',ok:distKm>=2&&viol===0,prog:Math.min(2,Math.round(distKm*10)/10)+'/2 км'},
+  {id:'smooth',label:'Плавное торможение: 0 экстренных',ok:em===0&&distKm>=0.5,prog:em===0?'0 экстр.':em+' экстр.'},
+  {id:'stop1',label:'Остановиться у следующей платформы',ok:(fs.stopsDone||0)>=1,prog:(fs.stopsDone||0)+'/1'},
+  {id:'sw1',label:'Переключить стрелку на развилке',ok:(fs.swFlips||0)>=1,prog:(fs.swFlips||0)+'/1'},
+  {id:'spd50',label:'Разогнаться до 50 км/ч',ok:(fs.maxKmh||0)>=50,prog:Math.round(fs.maxKmh||0)+'/50 км/ч'},
+  {id:'pax40',label:'Перевезти 40 пассажиров',ok:carried>=40,prog:carried+'/40'},
+ ];
+ const stars=qs.filter(q=>q.ok).length;
+ if(typeof localStorage!=='undefined'&&g.freeDrive){
+  try{
+   const prev=+(localStorage.getItem('tramSpbFreeBest1')||0);
+   if(stars>prev)localStorage.setItem('tramSpbFreeBest1',String(stars));
+  }catch{}
+ }
+ return qs;
+}
 function spbChallenges(g){
  const delayMin=Math.abs((g.lastDelay||0))/60;
  const carried=g.stats?.carried||g.picked||0;
@@ -84,7 +157,7 @@ class Game{
   this.start=o.start;this.idx=o.start;this.s=this.stop.s+this.m.length/2;this.nextS=this.s;this.t=o.time;this.skyT=o.time;this.due=o.time;this.load=Math.round((this.m.nom||200)*0.22*spbRushFactor(o.time,o.day));this.v=0;this.a=0;this.step=0;this.dir=1;
   this.rate=0;this.seed=rng(75489+o.start+o.time);this.age=0;this.batt=1;this.range=o.ext?SERVICE.battery:this.m.range;
   this.panto=+this.wire;this.pant=this.wire;this.bat=!this.wire;this.onBatterySection=!this.wire;this.on=true;this.em=false;this.lamp=true;this.inside=true;this.sand=false;this.wiper=false;this.blink=0;
-  this.stepScale=SERVICE.step.slice();this.sign=0;this.score=0;this.served=0;this.missed=0;this.picked=0;this.dropped=0;this.viol=0;this.events=[];this.auto=o.auto;this.anarchy=!!o.anarchy;this.driven=0;
+  this.stepScale=SERVICE.step.slice();this.sign=0;this.score=0;this.served=0;this.missed=0;this.picked=0;this.dropped=0;this.viol=0;this.events=[];this.auto=o.auto;this.anarchy=!!o.anarchy;this.freeDrive=!!o.freeDrive;this.freeStats={dist:0,maxKmh:0,swFlips:0,stopsDone:0,em:0};this.driven=0;
   this.note='';this.until=0;this.busy=0;this.people=[];this.queues=new Map;this.walk=[];this.door=0;this.past=[];this.state='shut';this.handled=false;this.reopen=false;this.announced=false;
   this.switches=this.line.changes.map(w=>({...w,actual:((w.depot&&o.depot)||(o.hard&&w.s>this.s+7))?-w.key:w.key,lock:false,flip:0}));
   this.sigs=this.line.signals.map(s=>({s,hold:-1,red:false}));this.hazards=[];this.other=[];this.bell=-10;this.jerk=0;
@@ -403,7 +476,7 @@ class Game{
   let dx=(v+this.v)*.5*dt*(this.dir<0?-1:1);
   dx=this.protect(dx);
   this.s+=dx;if(this.auto&&this.v>this.lim/3.6){this.v=this.lim/3.6;this.a=Math.min(0,this.a)}
-  if(!this.anarchy&&this.v>.2&&spbBridgeData()){const p0=this.position(this.s),p1=this.position(this.s+6),dh=spbBridgeHeight(p1[0],p1[1])-spbBridgeHeight(p0[0],p0[1]);if(Math.abs(dh)>.01)this.v=Math.max(0,this.v-Math.sign(this.dir||1)*(dh/6)*1.8*dt)}this.driven+=Math.abs(dx);if(this.coupled)this.fault.s=this.s+this.consist;
+  if(!this.anarchy&&this.v>.2&&spbBridgeData()){const p0=this.position(this.s),p1=this.position(this.s+6),dh=spbBridgeHeight(p1[0],p1[1])-spbBridgeHeight(p0[0],p0[1]);if(Math.abs(dh)>.01)this.v=Math.max(0,this.v-Math.sign(this.dir||1)*(dh/6)*1.8*dt)}this.driven+=Math.abs(dx);if(this.freeDrive&&this.freeStats){this.freeStats.dist+=Math.abs(dx);const _kmh=Math.abs(this.v)*3.6;if(_kmh>this.freeStats.maxKmh)this.freeStats.maxKmh=_kmh;if(this.em&&!this._prevEm)this.freeStats.em=(this.freeStats.em||0)+1;this._prevEm=this.em;}if(this.coupled)this.fault.s=this.s+this.consist;
   if(this.panto>.98&&this.wire)this.batt=Math.min(1,this.batt+.002*dt);
   else if(this.bat&&this.panto<.02)this.batt=Math.max(0,this.batt-Math.abs(dx)/this.range);
   this.arcStep(old);if(!this.bay)this.switchesStep(old,dt);
@@ -617,7 +690,7 @@ Object.assign(Game.prototype,{
   this.newShared();
  },
  afterStop(z,good){
-  if(z.end&&this.driven>1){this.finish(nameOf(z));
+  if(!this.freeDrive&&z.end&&this.driven>1){this.finish(nameOf(z));
    const a=departures(timetableKeyForDirection(this.stop.dir)),at=mod(this.t-14400,86400)+14400,n=binary(a,at+this.stop.dwell),next=a[n];
    this.plan=tripPlan(this.line,this.stop.dir,n);if(next==null){this.plan.origin=-1;this.finished=this.endOfService=true}
    this.due=this.t+(next!=null&&next-at<1300?next-at-this.stop.dwell:90);this.goal=this.list.findIndex((q,i)=>i>=this.idx&&q.end)}
