@@ -1,6 +1,6 @@
 let model=0,fast=1,last=0,accum=0,choice=null,remap=null,drag=null,modeNow='',hTick=-1;
 const text=(id,t)=>{let a=el(id);if(a.textContent!==String(t))a.textContent=t};
-const labelKey={plus:['Тяга +','KeyW'],minus:['Тормоз −','KeyS'],coast:['Выбег','KeyX'],em:['Экстренный тормоз','Space'],doors:['Двери','KeyD'],bell:['Звонок','KeyB'],left:['Стрелка влево, удерживать','KeyQ'],right:['Стрелка вправо, удерживать','KeyE'],pan:['Токоприёмник','KeyT'],battery:['Автономный ход','KeyA'],sand:['Песочница','KeyF'],power:['Включение вагона','KeyI'],forward:['Вперёд','Digit1'],neutral:['Нейтраль','Digit2'],backward:['Назад','Digit3'],outside:['Войти или выйти','KeyN'],dispatch:['Диспетчер','KeyY'],use:['Работа с оборудованием','KeyR'],lights:['Фары','KeyL'],salon:['Освещение салона','KeyK'],wiper:['Стеклоочиститель','KeyV'],lb:['Левый поворот','KeyZ'],rb:['Правый поворот','KeyC'],haz:['Аварийная сигнализация','KeyH'],zoomIn:['Приблизить','Equal'],zoomOut:['Отдалить','Minus'],auto:['Автопилот','KeyU'],fast:['Ход времени','KeyG'],map:['Схема маршрута','KeyM'],inspect:['Сверка карты','KeyJ'],help:['Управление','F1'],reset:['К контрольной точке','Backspace'],pause:['Пауза','Escape']};
+const labelKey={plus:['Тяга +','KeyW'],minus:['Тормоз −','KeyS'],coast:['Выбег','KeyX'],em:['Экстренный тормоз','Space'],doors:['Двери','KeyD'],bell:['Звонок','KeyB'],left:['Стрелка влево, удерживать','KeyQ'],right:['Стрелка вправо, удерживать','KeyE'],forward:['Вперёд','Digit1'],neutral:['Нейтраль','Digit2'],backward:['Назад','Digit3'],outside:['Войти или выйти','KeyN'],dispatch:['Диспетчер','KeyY'],use:['Работа с оборудованием','KeyR'],lights:['Фары','KeyL'],salon:['Освещение салона','KeyK'],wiper:['Стеклоочиститель','KeyV'],lb:['Левый поворот','KeyZ'],rb:['Правый поворот','KeyC'],haz:['Аварийная сигнализация','KeyH'],zoomIn:['Приблизить','Equal'],zoomOut:['Отдалить','Minus'],auto:['Автопилот','KeyU'],fast:['Ход времени','KeyG'],map:['Схема маршрута','KeyM'],inspect:['Сверка карты','KeyJ'],help:['Управление','F1'],reset:['К контрольной точке','Backspace'],pause:['Пауза','Escape']};
 const keyName=code=>code.replace(/^(Key|Digit)/,'').replace('Equal','+').replace('Minus','−').replace('Space','Пробел').replace('Escape','Esc');
 let keys=Object.fromEntries(Object.entries(labelKey).map(([k,v])=>[k,v[1]]));
 const STORAGE_KEY=CITY_CFG?.storageKey||'tramSimKeys';
@@ -53,7 +53,7 @@ function start(id=0){
  menu=false;el('setup').hidden=true;el('hud').hidden=false;measureCab();credit.hidden=true;paused=false;el('layer').hidden=true;zoom=1;fast=1;overlay=false;el('inspect').hidden=true;
  let o=opts();
  game=new Game(o);
- el('drawer').hidden=true;game.checkpoint();focus=null;roof=heading=0;sound.init();sound.bind(game);accum=0;hTick=-1;last=performance.now();
+ game.checkpoint();focus=null;roof=heading=0;sound.init();sound.bind(game);accum=0;hTick=-1;last=performance.now();
 }
 function home(){pane('mainMenu');menu=true;paused=false;el('setup').hidden=false;el('hud').hidden=true;el('layer').hidden=true;sound.clear();preview()}
 function modal(title,html,mode='pause'){
@@ -62,18 +62,26 @@ function modal(title,html,mode='pause'){
 function btn(x,t,a=''){return '<button class="'+a+'" data-act="'+x+'">'+t+'</button>'}
 function resume(){if(!menu&&game.finished)return home();if(!menu&&game.over){act('reset');return}paused=false;remap=null;el('layer').hidden=true;modeNow='';game.sign=0;last=performance.now()}
 function help(){
- modal('Управление вагоном','<p>Передвиньте рукоятку справа вверх для тяги или вниз для торможения. Можно коснуться нужной ступени. Рукоятка сохраняет положение, когда вы отпускаете её. «Выбег» сразу возвращает её на ноль.</p><p>Чтобы тронуться, закройте двери и дождитесь сигнала. Для экстренной остановки нажмите «Экстр.». После полной остановки нажмите ещё раз, чтобы снять тормоз.</p><p>Выберите стрелку за 6–65 м до перевода и пройдите салазку на выбеге. Повторное нажатие отменяет выбор. Отдельные кнопки со стрелками ← и → включают поворотники.</p><p>Кнопка с токоприёмником управляет им под проводом. На участках без контактного провода вагон сам опускает токоприёмник и переходит на АКБ. На участке без сети подъём заблокирован.</p><p>«Авто» включает автопилот. Чтобы вести вручную, сдвиньте рукоятку. В меню «Ещё» доступны реверсор, освещение, масштаб и выход из кабины. Для смены направления остановитесь и выберите выбег.</p><p>На трамвайном светофоре три верхних огня требуют остановиться. Нижний огонь разрешает проезд в направлении включённого верхнего. Дайте машинам освободить пути.</p><h3>Клавиши</h3><div class="keylist">'+Object.entries(labelKey).map(([a,[name]])=>'<div class="item row split"><span>'+name+'</span><button data-remap="'+a+'">'+key(a)+'</button></div>').join('')+'</div>'+btn('resume','Понятно','primary'),'help')
+ modal('Управление вагоном','<p>Передвиньте рукоятку в кабине вверх для тяги или вниз для торможения. Рукоятка сохраняет положение, когда вы отпускаете её. «Выбег» сразу возвращает её на ноль.</p><p>Кнопки «Вперёд», «Нейтраль» и «Назад» находятся рядом с рукояткой. Для смены направления остановитесь и выберите выбег.</p><p>Чтобы тронуться, закройте двери и дождитесь сигнала. Для экстренной остановки нажмите «Экстр.». После полной остановки нажмите ещё раз, чтобы снять тормоз.</p><p>Стрелки выбирайте за 6–65 м до перевода и проходите салазку на выбеге. Повторное нажатие отменяет выбор. Кнопки поворотников, фар, света салона, аварийки, стеклоочистителя, песка и питания находятся в основном HUD. Масштаб открывается значком лупы в правом верхнем углу.</p><p>Контактная сеть и токоприёмник переключаются автоматически. На трамвайном светофоре три верхних огня требуют остановиться. Нижний огонь разрешает проезд в направлении включённого верхнего. Дайте машинам освободить пути.</p><h3>Клавиши</h3><div class="keylist">'+Object.entries(labelKey).map(([a,[name]])=>'<div class="item row split"><span>'+name+'</span><button data-remap="'+a+'">'+key(a)+'</button></div>').join('')+'</div>'+btn('resume','Понятно','primary'),'help')
 }
-const handle=el('handle'),drawer=el('drawer'),touchCab=el('cab');
+const handle=el('handle'),touchCab=el('cab');
 el('ticks').innerHTML=Array.from({length:9},(_,i)=>'<span style="top:'+i*12.5+'%">'+(i===4?'0':(i<4?'Х':'Т')+Math.abs(i-4))+'</span>').join('');
-const auxKeys={forward:'Вперёд',neutral:'Нейтраль',backward:'Назад',lights:'Фары',salon:'Салон',haz:'Аварийка',wiper:'Дворник',sand:'Песок',power:'Питание',zoomOut:'Масштаб −',zoomIn:'Масштаб +',dispatch:'Диспетчер',outside:'Выйти',map:'Схема',help:'Помощь'};
-el('gearbox').innerHTML=Object.entries(auxKeys).map(([k,v])=>btn(k,v)).join('');
 el('alerts').append(el('aspect'),el('pedSign'));
 for(const id of ['turnout','notice']){let d=document.createElement('div');d.id=id;el('alerts').append(d)}
-function fold(v){drawer.hidden=!v;el('more').setAttribute('aria-expanded',v)}
-el('more').onclick=()=>fold(true);el('fold').onclick=()=>fold(false);
-drawer.onclick=e=>{if(e.target.closest('[data-act]'))fold(false)};
-document.addEventListener('pointerdown',e=>{if(!drawer.hidden&&!drawer.contains(e.target))fold(false)},true);
+const zoomToggle=el('zoomToggle'),zoomControls=el('zoomControls');
+zoomToggle.onclick=()=>{
+ const open=zoomControls.hidden;
+ zoomControls.hidden=!open;
+ zoomToggle.setAttribute('aria-expanded',String(open));
+};
+zoomControls.addEventListener('click',e=>{
+ if(e.target.closest('[data-act]')){zoomControls.hidden=true;zoomToggle.setAttribute('aria-expanded','false')}
+});
+document.addEventListener('pointerdown',e=>{
+ if(!zoomControls.hidden&&!zoomControls.contains(e.target)&&!zoomToggle.contains(e.target)){
+  zoomControls.hidden=true;zoomToggle.setAttribute('aria-expanded','false');
+ }
+},true);
 let held=null;
 function setHandle(v){
  if(paused||menu||game.over||game.crash||game.walker||game.incident)return;
@@ -112,16 +120,14 @@ function mobileHud(g,m){
  copy('dest','target');copy('metres','distance');copy('diff','lateness');el('diff').style.color=el('lateness').style.color;
  el('progress').firstChild.style.width=el('bar').firstChild.style.width;
  text('remain',g.stop.end?'Конечная':g.remain>=0?'До отпр. '+timeDiff(g.remain).slice(1):'Отправление прошло');
- copy('due',g.here&&!g.stop.end?'delay':'plan');copy('now','clock');copy('cell','percent');copy('volts','volt');copy('rate','speed');
+ copy('due',g.here&&!g.stop.end?'delay':'plan');copy('now','clock');copy('volts','volt');copy('rate','speed');
  copy('km','v');copy('roadLimit','limit');copy('gear','driveText');el('km').className=el('v').className;
  const showNext=el('after').textContent!=='—';
  text('ahead',showNext?'Далее '+el('after').textContent:'Далее · без снижения');
  copy('braking','brakeEstimate');
  text('gate',g.state==='open'||g.state==='opening'?'Закрыть двери':'Открыть двери');
- text('pole',g.onBatterySection?'Автоном.':g.pant?'Опустить':'Поднять');text('emergency',g.em?'Снять':'Экстр.');
- text('count',el('load').textContent+' · '+el('crowd').textContent);
- text('moreInfo',el('shoe').textContent+' '+el('range').textContent+' · '+el('brakeEstimate').textContent+' · '+el('switch').firstChild.textContent+' · '+el('nextStop').textContent+' '+el('nextDist').textContent);
- const states={auto:g.auto,anarchy:!!g.anarchy,doors:g.state!=='shut',em:g.em,pan:g.pant,battery:g.bat,forward:g.dir===1,neutral:!g.dir,backward:g.dir<0,left:g.sign===-1,right:g.sign===1,lb:g.blink===-1||g.blink===2,rb:g.blink>0,haz:g.blink===2,lights:g.lamp,salon:g.inside,wiper:g.wiper,power:g.on,sand:g.sand};
+ text('emergency',g.em?'Снять':'Экстр.');
+ const states={auto:g.auto,anarchy:!!g.anarchy,doors:g.state!=='shut',em:g.em,forward:g.dir===1,neutral:!g.dir,backward:g.dir<0,left:g.sign===-1,right:g.sign===1,lb:g.blink===-1||g.blink===2,rb:g.blink>0,haz:g.blink===2,lights:g.lamp,salon:g.inside,wiper:g.wiper,power:g.on,sand:g.sand};
  for(const b of touchBtns){let on=states[b.dataset.act];if(on!=null&&b._active!==on){b._active=on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(!!on))}}
  const d=s?g.span(s.s):-1;
  el('turnout').hidden=!s||g.walker||d<0||d>200;
@@ -188,7 +194,7 @@ function act(x){
  if(x==='use'){G.auto=false;return G.use()}
  if(['forward','neutral','backward'].includes(x))return G.setDir(({forward:1,neutral:0,backward:-1})[x]);
  if(['coast','em','auto','reset','doors'].includes(x))endBrake();
- if(['minus','plus','coast','em','doors','battery','pan','power','reverse','left','right'].includes(x))G.auto=false;
+ if(['minus','plus','coast','em','doors','power','reverse','left','right'].includes(x))G.auto=false;
  if(!['bell','zoomIn','zoomOut','fast'].includes(x))G.sound('tick');
  switch(x){
   case 'minus':G.notch(G.step-1);break;
@@ -198,8 +204,6 @@ function act(x){
   case 'auto':if(G.bay)return G.log('Манёвры · ручное управление');if(G.em||G.job||['prep','call','rig','clear','permit','linked','detach','parked','ready','returnCab'].includes(G.stage))return G.log('Сначала завершите операцию');G.auto=!G.auto;G.sign=0;G.step=0;G.log(G.auto?'Автопилот включён':'Ручное управление');break;
   case 'doors':if(G.state==='open'||G.state==='opening')G.close();else G.open();break;
   case 'bell':G.bellNow();break;
-  case 'pan':if(!G.wire||G.onBatterySection){G.log('Автономный участок • токоприёмник опущен');break}G.pant=!G.pant;G.sound('pan');G.log(G.pant?'Подъём токоприёмника':'Опускание токоприёмника');break;
-  case 'battery':if(!G.wire||G.onBatterySection){G.log('На участке без провода АКБ включена автоматически');break}G.bat=!G.bat;G.log('Автономный ход '+(G.bat?'включён':'отключён'));break;
   case 'power':G.on=!G.on;G.step=0;break;
   case 'left':case 'right':G.sign=x==='left'?-1:1;break;
   case 'sand':G.sand=!G.sand;G.log(G.sand?'Песочница включена':'Песочница отключена');break;
@@ -280,7 +284,7 @@ function hud(G){
  el('use').parentElement.classList.toggle('context',!!G.walker||G.stage==='approach'||G.inYard());
  text('use','E Действие');
  text('objective',obj);el('objective').hidden=!obj;
- [...el('reverser').children].forEach((a,i)=>a.classList.toggle('active',G.dir===1-i));
+ [...el('cabReverser').children].forEach((a,i)=>a.classList.toggle('active',G.dir===1-i));
  text('routeNo',G.service?(ROUTE_META?.serviceLabel||'Д'):(ROUTE_META?.label||''));text('target',nameOf(z));text('street',G.lastStop&&!G.here?'От '+nameOf(G.lastStop):z.end?'Конечная':z.vienna?'Венская платформа':(ROUTE_META?.directions?.[z.dir]?.hudTo||''));
  text('distance',G.here?'На месте':meters(G.dist));
  text('plan','Приб. '+clock(G.due));text('delay',z.end?'Нет посадки':'Отпр. '+clock(G.departure));
@@ -315,6 +319,13 @@ function hud(G){
  if(typeof spbChallenges==='function'){
   const _ch=spbChallenges(G),_ok=_ch.filter(x=>x.ok).length;
   text('questHud',G.anarchy?'Фан-режим':'★ '+_ok+'/'+_ch.length);
+  const _html=_ch.map(x=>'<div class="trip-challenge'+(x.ok?' done':'')+'"><span class="task-mark">'+(x.ok?'✓':'○')+'</span><span class="task-name">'+x.label+'</span><b>'+x.prog+'</b></div>').join('');
+  if(el('tripChallenges')._html!==_html){el('tripChallenges').innerHTML=_html;el('tripChallenges')._html=_html}
+ }
+ text('tripObjective',obj||'Соблюдайте расписание и правила движения');
+ if(typeof spbChallenges==='function'){
+  const _ch=spbChallenges(G),_ok=_ch.filter(x=>x.ok).length;
+  text('questHud',G.anarchy?'Фан-режим':'★ '+_ok+'/'+_ch.length);
  }text('weatherIcon',['Ясно','Дождь','Снег','Метель'][G.o.weather]);
  text('speed','×'+fast);text('volt',G.on?'550 В':'Откл.');
  if(el('shoe'))text('shoe','Под проводом');text('percent',Math.round(G.batt*100)+'%');text('range','≈ '+meters(G.range*G.batt));
@@ -336,10 +347,10 @@ function hud(G){
  else if(G.dir===0)m=k('forward')+' • Реверсор в нейтрали';
  else if(G.auto&&G.v<.12&&G.block<2)m=G.reason==='Светофор'?'Автопилот · ждём разрешающий сигнал':'Автопилот · на пути '+G.reason.toLowerCase();
  else if(G.block<Math.max(65,stopMeters+G.v*1.5+12))m=G.reason==='Светофор'?'До стоп-линии • '+meters(sigD):G.reason+' • '+meters(G.block);
- else if(dist<145&&!G.bat)m='Автономный ход через '+meters(dist)+' • автоопускание';
- else if(!G.power)m=G.batt===0&&!G.wire?'АКБ разряжена • вернитесь к контрольной точке':G.wire?k('pan')+' • Поднять токоприёмник':k('battery')+' • Включить АКБ';
- else if(!G.pant&&G.wire&&dist>145)m=k('pan')+' • Поднять токоприёмник';
- else if(!G.anarchy&&v>lim+.2)m='Превышение • снизьте скорость до '+lim;
+ else if(dist<145&&!G.bat)m='Обесточенный участок через '+meters(dist)+' • выбег';
+  else if(!G.power)m='Нет питания • проверьте контактную сеть и выключатели';
+  else if(!G.pant&&G.wire&&dist>145)m='Токоприёмник поднимается';
+  else if(!G.anarchy&&v>lim+.2)m='Превышение • снизьте скорость до '+lim;
  else if(w&&!star&&ds<150)m=k('coast')+' • Выбег, держите '+k(w.key>0?'right':'left');
  else if(G.dir<0)m='Задний ход · не более 15 км/ч';
  else if(G.dist<Math.max(23,stopMeters+G.v*1.7+6))m='Торможение • остановка через '+meters(G.dist);
