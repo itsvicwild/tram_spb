@@ -323,11 +323,8 @@ function hud(G){
   if(el('tripChallenges')._html!==_html){el('tripChallenges').innerHTML=_html;el('tripChallenges')._html=_html}
  }
  text('tripObjective',obj||'Соблюдайте расписание и правила движения');
- if(typeof spbChallenges==='function'){
-  const _ch=spbChallenges(G),_ok=_ch.filter(x=>x.ok).length;
-  text('questHud',G.anarchy?'Фан-режим':'★ '+_ok+'/'+_ch.length);
- }text('weatherIcon',['Ясно','Дождь','Снег','Метель'][G.o.weather]);
- text('speed','×'+fast);text('volt',G.on?'550 В':'Откл.');
+ text('weatherIcon',['Ясно','Дождь','Снег','Метель'][G.o.weather]);
+  text('speed','×'+fast);text('volt',G.on?'550 В':'Откл.');
  if(el('shoe'))text('shoe','Под проводом');text('percent',Math.round(G.batt*100)+'%');text('range','≈ '+meters(G.range*G.batt));
  el('charge').style.width=100*G.batt+'%';text('load',G.people.length+' / '+G.m.max+' чел.');text('crowd',G.service?'Служебный':G.dist<230?'Ждут '+G.wait.length:(ROUTE_META?.missionLabel||('Рейс № '+(ROUTE_META?.label||''))));
  text('doors',G.walker?'N  В кабину':'▥\n'+({open:'Закрыть',opening:'Закрыть',closing:'Открыть',warning:'Открыть',shut:'Открыть'}[G.state]));
