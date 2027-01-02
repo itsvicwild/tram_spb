@@ -49,7 +49,7 @@ function preview(){
  el('routeMeta').innerHTML=[meters(end.s-begin.s),'Остановок · '+(end.index-o.start+1),clock(o.time,false)+(CITY_CFG?.tzLabel?' '+CITY_CFG.tzLabel:'')].join('<i class="dot"></i>');
 }
 function start(id=0){
- endBrake();
+ runtimeFailureShown=false;endBrake();
  menu=false;el('setup').hidden=true;el('hud').hidden=false;measureCab();paused=false;el('layer').hidden=true;zoom=1;fast=1;overlay=false;el('inspect').hidden=true;
  let o=opts();
  game=new Game(o);
@@ -62,7 +62,7 @@ function modal(title,html,mode='pause'){
 function btn(x,t,a=''){return '<button class="'+a+'" data-act="'+x+'">'+t+'</button>'}
 function resume(){if(!menu&&game.finished)return home();if(!menu&&game.over){act('reset');return}paused=false;remap=null;el('layer').hidden=true;modeNow='';game.sign=0;last=performance.now()}
 function help(){
- modal('Управление вагоном','<p>Передвиньте рукоятку в кабине вверх для тяги или вниз для торможения. Рукоятка сохраняет положение, когда вы отпускаете её. «Выбег» сразу возвращает её на ноль.</p><p>Кнопки «Вперёд», «Нейтраль» и «Назад» находятся рядом с рукояткой. Для смены направления остановитесь и выберите выбег.</p><p>Чтобы тронуться, закройте двери и дождитесь сигнала. Для экстренной остановки нажмите «Экстр.». После полной остановки нажмите ещё раз, чтобы снять тормоз.</p><p>Стрелки выбирайте за 6–65 м до перевода и проходите салазку на выбеге. Повторное нажатие отменяет выбор. Кнопки поворотников, фар, света салона, аварийки, стеклоочистителя, песка и питания находятся в основном HUD. Масштаб открывается значком лупы в правом верхнем углу.</p><p>Контактная сеть и токоприёмник переключаются автоматически. На трамвайном светофоре три верхних огня требуют остановиться. Нижний огонь разрешает проезд в направлении включённого верхнего. Дайте машинам освободить пути.</p><h3>Клавиши</h3><div class="keylist">'+Object.entries(labelKey).map(([a,[name]])=>'<div class="item row split"><span>'+name+'</span><button data-remap="'+a+'">'+key(a)+'</button></div>').join('')+'</div>'+btn('resume','Понятно','primary'),'help')
+ modal('Управление вагоном','<p>Передвиньте рукоятку в кабине вверх для тяги или вниз для торможения. Рукоятка сохраняет положение, когда вы отпускаете её. Для выбега верните рукоятку в центральное положение.</p><p>Кнопки «Вперёд», «Нейтраль» и «Назад» находятся рядом с рукояткой. Для смены направления остановитесь и выберите выбег.</p><p>Чтобы тронуться, закройте двери и дождитесь сигнала. Для экстренной остановки нажмите «Экстр.». После полной остановки нажмите ещё раз, чтобы снять тормоз.</p><p>Стрелки выбирайте за 6–65 м до перевода и проходите салазку на выбеге. Повторное нажатие отменяет выбор. Кнопки поворотников, фар, света салона, аварийки, стеклоочистителя, песка и питания находятся в основном HUD. Масштаб открывается значком лупы в правом верхнем углу.</p><p>Контактная сеть и токоприёмник переключаются автоматически. На трамвайном светофоре три верхних огня требуют остановиться. Нижний огонь разрешает проезд в направлении включённого верхнего. Дайте машинам освободить пути.</p><h3>Клавиши</h3><div class="keylist">'+Object.entries(labelKey).map(([a,[name]])=>'<div class="item row split"><span>'+name+'</span><button data-remap="'+a+'">'+key(a)+'</button></div>').join('')+'</div>'+btn('resume','Понятно','primary'),'help')
 }
 const handle=el('handle'),touchCab=el('cab');
 el('ticks').innerHTML=Array.from({length:9},(_,i)=>'<span style="top:'+i*12.5+'%">'+(i===4?'0':(i<4?'Х':'Т')+Math.abs(i-4))+'</span>').join('');
@@ -201,7 +201,7 @@ function act(x){
   case 'plus':G.notch(G.step+1);break;
   case 'coast':G.notch(0);break;
   case 'em':if(G.em&&(G.v>0||G.incident||G.crash))return;G.em=!G.em;G.step=0;if(G.em)G.stats.em++;G.log(G.em?'Экстренный тормоз':'Тормоз отпущен');break;
-  case 'auto':if(G.bay)return G.log('Манёвры · ручное управление');if(G.em||G.job||['prep','call','rig','clear','permit','linked','detach','parked','ready','returnCab'].includes(G.stage))return G.log('Сначала завершите операцию');G.auto=!G.auto;G.sign=0;G.step=0;G.log(G.auto?'Автопилот включён':'Ручное управление');break;
+  case 'auto':if(!G.on)return G.log('Сначала включите питание');if(G.bay)return G.log('Манёвры · ручное управление');if(G.em||G.job||['prep','call','rig','clear','permit','linked','detach','parked','ready','returnCab'].includes(G.stage))return G.log('Сначала завершите операцию');G.auto=!G.auto;G.sign=0;G.step=0;G.log(G.auto?'Автопилот включён':'Ручное управление');break;
   case 'doors':if(G.state==='open'||G.state==='opening')G.close();else G.open();break;
   case 'bell':G.bellNow();break;
   case 'power':G.on=!G.on;G.step=0;break;
@@ -229,8 +229,19 @@ for(let brakeButton of [el('brakeButton'),el('pullButton')]){
 brakeButton.addEventListener('pointerdown',e=>{if(e.button===0){brakeButton.setPointerCapture(e.pointerId);beginBrake('pointer',brakeButton.dataset.act)}});
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])brakeButton.addEventListener(ev,()=>{if(heldBrake?.source==='pointer'){applyBrakeHold(performance.now());endBrake()}});
 }
+document.addEventListener('pointerup',e=>{
+ const b=e.target.closest('#controls button[data-act]');
+ if(!b||!['power','bell'].includes(b.dataset.act)||!['touch','pen'].includes(e.pointerType))return;
+ e.preventDefault();
+ const until=performance.now()+900;
+ b.dataset.skipClickUntil=String(until);
+ act(b.dataset.act);
+ b.blur();
+ window.setTimeout(()=>{if(+b.dataset.skipClickUntil===until)delete b.dataset.skipClickUntil},950);
+},true);
 document.addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return;
+ if(b.dataset.skipClickUntil&&performance.now()<=+b.dataset.skipClickUntil){delete b.dataset.skipClickUntil;e.preventDefault();b.blur();return}
  if(b.dataset.act&&!(['minus','plus'].includes(b.dataset.act)&&e.detail>0)){
   let x=b.dataset.act;
   if((x==='left'||x==='right')&&game.sign===(x==='left'?-1:1))game.sign=0;
@@ -368,9 +379,18 @@ function hud(G){
 // overlay stays at native resolution. Explicit graphics choices always win.
 let manualGraphics=false,slowFrames=0;
 function adaptFrame(dt){
- if(quality!==1||budgetMode||manualGraphics||document.hidden||dt<=0)return;
- slowFrames=clamp(slowFrames+(dt>.037?2:-1),0,48);
- if(slowFrames===48){budgetMode=true;resize()}
+ if(budgetMode||manualGraphics||document.hidden||dt<=0)return;
+ slowFrames=clamp(slowFrames+(dt>.037?2:-1),0,36);
+ if(slowFrames>=36){
+  budgetMode=true;
+  window.detailDpr=1;
+  resize();
+  if(game&&!game.performanceHintShown){
+   game.performanceHintShown=true;
+   game.log('Графика снижена автоматически для стабильной работы',3);
+  }
+  console.info('[tram-sim] Automatic performance fallback enabled');
+ }
 }
 function resetSurfaces(){
  for(const cache of [floors,roofs]){
@@ -397,25 +417,53 @@ function drawRun(dt,pos){
   }
  }
 }
+let runtimeFailureShown=false;
+const hudRefreshInterval=matchMedia('(pointer: coarse)').matches ? 0.16 : 0.095;
+function reportFrameFailure(error,phase){
+ console.error('[tram-sim '+phase+']',error);
+ if(runtimeFailureShown||menu)return;
+ runtimeFailureShown=true;
+ endBrake();fast=1;accum=0;paused=true;
+ try{
+  text('modalTitle','Симуляция приостановлена');
+  text('content','Обнаружена ошибка на этапе «'+phase+'»: '+String(error?.message||error)+'\n\nИгра остановлена, чтобы избежать бесконечного зависания. Обновите страницу; подробности доступны в консоли браузера.');
+  const close=el('layer').querySelector('header button');
+  if(close)close.hidden=true;
+  el('layer').hidden=false;
+ }catch(uiError){console.error('[tram-sim error overlay]',uiError)}
+}
 function frame(t){
- applyBrakeHold(t);
- let dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;
- if(!paused){
-  if(menu){}
-  else{
-   adaptFrame(dt);
-   accum+=Math.min(.5,dt*(game.crash?1:fast));while(accum>=tick){const was=game.crash,prev=game.s;game.update(tick);game._travel=Math.abs(game.s-prev)<1?game.s-prev:0;accum-=tick;if(!was&&game.crash){accum=0;fast=1;endBrake();break}}
-   if(game.age>=hTick+.095||game.lim!==game.hudLimit||game.over||game.summary){hud(game);game.hudLimit=game.lim;hTick=game.age}
+ try{
+  applyBrakeHold(t);
+  let dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;
+  if(!paused){
+   if(menu){}
+   else{
+    adaptFrame(dt);
+    accum+=Math.min(.5,dt*(game.crash?1:fast));
+    while(accum>=tick){
+     const was=game.crash,prev=game.s;
+     game.update(tick);
+     game._travel=Math.abs(game.s-prev)<1?game.s-prev:0;
+     accum-=tick;
+     if(!was&&game.crash){accum=0;fast=1;endBrake();break}
+    }
+    if(game.age>=hTick+hudRefreshInterval||game.lim!==game.hudLimit||game.over||game.summary){
+     hud(game);game.hudLimit=game.lim;hTick=game.age
+    }
+   }
+   if(!menu){
+    const f=clamp(accum/tick,0,1);
+    const pos=game.s-(game._travel||0)*(1-f);
+    drawRun(dt,pos);
+   }
   }
-  if(!menu){
-   // Interpolate the whole articulated vehicle and its camera together.
-   // Physics and signal checks remain on the fixed 60 Hz clock.
-   const f=clamp(accum/tick,0,1);
-   const pos=game.s-(game._travel||0)*(1-f);
-   drawRun(dt,pos);
-  }
+ }catch(error){
+  reportFrameFailure(error,'игровом цикле');
+ }finally{
+  requestAnimationFrame(frame);
+  try{sound.run(game)}catch(error){console.error('[tram-sim audio]',error)}
  }
- requestAnimationFrame(frame);sound.run(game)
 }
 const crossPost=el('crossPost');
 function projectPost(g){
