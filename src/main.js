@@ -1,7 +1,7 @@
 'use strict';
 
 (async function bootstrap() {
-  const ENGINE_VER = '20270102-spb-v15.4';
+  const ENGINE_VER = '20270102-spb-v16';
   const ENGINE_SCRIPTS = [
     'src/engine/math-path.js',
     'src/engine/chunks.js',
