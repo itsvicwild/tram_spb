@@ -1,9 +1,10 @@
 'use strict';
 
 (async function bootstrap() {
-  const ENGINE_VER = '20270102-spb-v17';
+  const ENGINE_VER = '20270102-spb-v15.1';
   const ENGINE_SCRIPTS = [
     'src/engine/math-path.js',
+    'src/engine/chunks.js',
     'src/engine/physics.js',
     'src/engine/game.js',
     'src/engine/traffic.js',
@@ -104,9 +105,15 @@
     window.WORKS = works;
     window.WORLD = world || {};
     window.VOICES = voices;
+    window.CHUNK_MANIFEST = await fetchJson(`${mapBase}/chunks/index.json`, null);
 
     for (const src of ENGINE_SCRIPTS) {
       await loadScript(src);
+    }
+    if (window.CHUNK_MANIFEST && typeof window.ChunkManager === 'function') {
+      window.CHUNK_MGR = new window.ChunkManager(window.CHUNK_MANIFEST, `${mapBase}/chunks`, ENGINE_VER);
+      const sp = lines[0]?.stops?.[0]?.pt || [0, 0];
+      await window.CHUNK_MGR.preloadAround(sp[0], sp[1], 1);
     }
   } catch (err) {
     showLoadError(err);

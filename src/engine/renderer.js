@@ -818,6 +818,7 @@ function render(G,dt,position=G.s){
  emitters=[];let night=1-lightAt(G.skyT??G.t),winter=G.o.weather>=2||G.o.season===3,wet=G.o.weather===1;
  if(winter){const h=mod((G.skyT??G.t)/3600,24);night=Math.max(night,clamp(Math.max((h-15.55)/1.45,(9.1-h)/1.5),0,1))}
  c.setTransform(dpr,0,0,dpr,0,0);c.save();c.translate(X,Y);c.rotate(heading);c.scale(Z,Z);c.translate(-focus[0],-focus[1]);
+ if(typeof window!=='undefined'&&window.CHUNK_MGR)window.CHUNK_MGR.update(focus[0],focus[1]);
  setCulling();G.inFrame=visible;drawStreets(groups,focus,rad+10,night,winter,wet,G);
  for(let z of G.list){let pos=z.pos??=G.line.track.at(z.s);if(!z.end&&z.g&&visible(pos[0],pos[1],24))platform(G,z,z===G.stop&&!G.service)}
  drawSpbZebras(focus,rad+10,night,winter);

@@ -466,9 +466,11 @@ class RoadTraffic{
   for(const row of this.rows.values()){
    if(g.age>=(row.barrierTime||0)){row.barrierTime=g.age+.24;row.barrier=pedestrianBarrier(row,g)}
    row.rules??=row.lane.blocks.map(([a,b,unused,crossings],i)=>{
-    let [id,side,stop]=JUNCTIONS.ctrl[row.lane.index][i];
+    const entry=JUNCTIONS.ctrl[row.lane.index]?.[i];
+    if(!entry)return null;
+    let [id,side,stop]=entry;
     return {a,b,id,side,stop,crossings}
-   }).concat((JUNCTIONS.extra[row.lane.index]||[]).map(([id,side,stop,b])=>({a:stop+2,b,id,side,stop,crossings:[]}))).sort((a,b)=>a.stop-b.stop);
+   }).filter(Boolean).concat((JUNCTIONS.extra[row.lane.index]||[]).map(([id,side,stop,b])=>({a:stop+2,b,id,side,stop,crossings:[]}))).sort((a,b)=>a.stop-b.stop);
    for(const r of row.rules){
     r.aspect=aspects[r.id*2+r.side]??=roadAspect(g,r.id,r.side);if(filteredTurn(r.id,row.lane.index)&&r.aspect!==1){
      const arrow=aspects[r.id*2]??=roadAspect(g,r.id,0);
