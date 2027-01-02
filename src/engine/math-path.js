@@ -72,6 +72,11 @@ for(const line of LINES){
   let weight=list.slice(0,-1).reduce((a,z)=>a+z.gap+175,0),elapsed=0;
   for(let z of list){z.offset=elapsed;z.run=z.end?0:Math.round(left*(z.gap+175)/weight);left-=z.run;weight-=z.gap+175;elapsed+=z.run+(list[z.index-list[0].index+1]?.dwell||0)}
  }
- line.zebra=JUNCTIONS.approach[LINES.indexOf(line)].filter(x=>x[1]!==18&&x[3]!==false).map(x=>[0,3,8,10,11,13].includes(x[1])?x[0]+5:x[2]-8);
+ const zebraApproach=JUNCTIONS.approach[LINES.indexOf(line)]||[];
+ if(line.zebraMode==='explicit'&&Array.isArray(line.zebra)){
+  line.zebra=[...new Set(line.zebra.map(Number).filter(Number.isFinite))].sort((a,b)=>a-b);
+ }else{
+  line.zebra=zebraApproach.filter(x=>x[1]!==18&&x[3]!==false).map(x=>[0,3,8,10,11,13].includes(x[1])?x[0]+5:x[2]-8);
+ }
 }
 // Terminal arrivals and Palikha departures anchor estimates for the intermediate stops.
